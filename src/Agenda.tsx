@@ -30,10 +30,21 @@ function BookingForm({ today, services }: { today: string; services: Service[] }
   const [submitting, setSubmitting] = useState(false);
   const [revision, setRevision] = useState(0);
   const suggestedService = new URLSearchParams(location.search).get('servico');
-  const initialService = services.find(item => item.name === suggestedService)?.name;
+  const [service, setService] = useState(services.find(item => item.name === suggestedService)?.name ?? services[0]?.name ?? '');
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const price = services.find(item => item.name === service)?.price;
+  const date = new Date(day + 'T12:00:00Z');
+  const past = !!day && day < today;
+  const closed = date.getUTCDay() === 0;
+  const canSubmit = !!selectedTime && !!name.trim() && /^\+?[\d() .-]+$/.test(phone.trim()) &&
+    /^\d{10,13}$/.test(phone.replace(/\D/g, '')) && price !== undefined && !submitting;
+  const emptyMessage = past ? 'Escolha a data de hoje ou uma data futura. ' : closed
+    ? 'A barbearia fecha aos domingos. ' : day === today ? 'Não há mais horários livres para hoje. '
+    : 'Todos os horários desta data estão ocupados. ';
 
   useEffect(() => {
-    if (!day) return;
+    if (!day || past || closed) return;
     const controller = new AbortController();
     getSlots(day, controller.signal).then(result => {
       if (!controller.signal.aborted) setTimes(result);
@@ -41,7 +52,7 @@ function BookingForm({ today, services }: { today: string; services: Service[] }
       if (!controller.signal.aborted) setAvailabilityError(errorMessage(reason));
     });
     return () => controller.abort();
-  }, [day, revision]);
+  }, [day, past, closed, revision]);
 
   function clearAvailability() {
     setTimes(undefined);
@@ -63,14 +74,12 @@ function BookingForm({ today, services }: { today: string; services: Service[] }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!selectedTime || submitting) return;
-    const form = new FormData(event.currentTarget);
+    if (!canSubmit) return;
     setSubmitting(true);
     setError('');
     try {
       setReceipt(await book({
-        day, time: selectedTime, name: String(form.get('name') ?? ''),
-        phone: String(form.get('phone') ?? ''), service: String(form.get('service') ?? '')
+        day, time: selectedTime, name, phone, service
       }));
     } catch (reason) {
       if (reason instanceof AgendaError && reason.status === 409) {
@@ -90,7 +99,7 @@ function BookingForm({ today, services }: { today: string; services: Service[] }
       <div className="card-header"><h2>Agende seu horário</h2><p className="caption">Escolha um serviço e reserve em poucos passos.</p></div>
       <div className="grid gap-3 min-[461px]:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <label>Serviço
-          <select name="service" defaultValue={initialService} disabled={submitting}>
+          <select name="service" value={service} onChange={event => setService(event.target.value)} disabled={submitting}>
             {services.map(({ name, price }) => <option key={name} value={name}>{name} · {money.format(price)}</option>)}
           </select>
         </label>
@@ -108,17 +117,24 @@ function BookingForm({ today, services }: { today: string; services: Service[] }
           ))}
           {!times?.length && (
             <p className="caption col-span-full">
-              {availabilityError || (!day ? 'Escolha uma data.' : !times ? 'Buscando horários…' : 'Sem horários nesta data. ')}
-              {times?.length === 0 && <button className="next-day" type="button" onClick={nextDay}>Ver próximo dia →</button>}
+              {availabilityError || (!day ? 'Escolha uma data.' : past || closed || times ? emptyMessage : 'Buscando horários…')}
+              {(closed || times?.length === 0) && <button className="next-day" type="button" onClick={nextDay}>Ver próximo dia →</button>}
             </p>
           )}
         </div>
       </div>
       <div className="grid grid-cols-2 gap-3">
-        <label>Nome<input name="name" required maxLength={90} autoComplete="name" disabled={submitting} /></label>
-        <label>Telefone<input name="phone" required maxLength={30} type="tel" autoComplete="tel" placeholder="(81) 99999-9999" disabled={submitting} /></label>
+        <label>Nome<input name="name" required maxLength={90} autoComplete="name" value={name} onChange={event => setName(event.target.value)} disabled={submitting} /></label>
+        <label>Telefone<input name="phone" required maxLength={30} type="tel" autoComplete="tel" placeholder="(81) 99999-9999" value={phone} onChange={event => setPhone(event.target.value)} disabled={submitting} /></label>
       </div>
-      <button className="booking-submit" type="submit" disabled={!selectedTime || submitting}>
+      {selectedTime && price !== undefined && (
+        <div className="receipt" aria-live="polite">
+          <p><strong>{service} · {money.format(price)}</strong></p>
+          <p className="caption">{dateLabel.format(date)} às {selectedTime}</p>
+          {!canSubmit && !submitting && <p className="caption">Preencha seu nome e telefone com DDD para confirmar.</p>}
+        </div>
+      )}
+      <button className="booking-submit" type="submit" disabled={!canSubmit}>
         {submitting ? 'Confirmando…' : 'Confirmar agendamento'}
       </button>
       {error && <p className="status error" role="alert">{error}</p>}
@@ -137,7 +153,7 @@ export function Agenda() {
       <main className="wrap layout">
         <section className="identity" aria-label="TF Barber Truck">
           <div className="identity-main">
-            <img className="brand-logo" src="/logo-tf.png" alt="Logo da TF Barber Truck" width={1080} height={1080} />
+            <img className="brand-logo" src="/logo-tf.png" alt="Logo da TF Barber Truck" width={1080} height={1080} fetchPriority="high" />
             <div className="identity-copy">
               <p className="location">ROSARINHO, RECIFE</p>
               <h1>Seu próximo <em>corte.</em></h1>

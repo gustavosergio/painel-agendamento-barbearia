@@ -59,7 +59,7 @@ function PriceList({
                 {label}
                 <span className="price-amount">
                   <strong>{money.format(price)}</strong>
-                  <span aria-hidden="true">↗</span>
+                  <span className="price-book">Agendar <span aria-hidden="true">↗</span></span>
                 </span>
               </a>
             </li>
@@ -124,17 +124,13 @@ export function Landing() {
           />
           <div className="hero-content wrap">
             <div className="hero-copy">
-              <p className="location">
-                <Reveal>ROSARINHO · RECIFE</Reveal>
-              </p>
+              <p className="location">TF BARBER TRUCK · RECIFE</p>
               <h1>
-                <Reveal>Estilo em</Reveal>
-                <Reveal>
-                  <em>cada corte.</em>
-                </Reveal>
+                Barbearia no<br />
+                <em>Rosarinho.</em>
               </h1>
               <p className="hero-text">
-                <Reveal>Corte, barba e manutenção na TF Barber Truck, no Terraço Rosarinho.</Reveal>
+                Encontre a TF Barber Truck no Terraço Rosarinho. Escolha seu serviço e reserve online.
               </p>
               <div className="hero-actions mt-6 flex flex-wrap items-center gap-x-6 gap-y-3.5">
                 <a className="action" href="/agendar">
@@ -209,9 +205,12 @@ export function Landing() {
       </main>
       <footer className="wrap footer landing-footer">
         <span>TF Barber Truck · Recife, PE</span>
-        <a href="https://www.instagram.com/tfbarbertruck/" target="_blank" rel="noopener noreferrer">
-          Instagram <span aria-hidden="true">↗</span>
-        </a>
+        <div className="footer-actions">
+          <a href="https://www.instagram.com/tfbarbertruck/" target="_blank" rel="noopener noreferrer">
+            Instagram <span aria-hidden="true">↗</span>
+          </a>
+          <a className="action" href="/agendar">Agendar horário <span aria-hidden="true">↗</span></a>
+        </div>
       </footer>
     </>
   );
