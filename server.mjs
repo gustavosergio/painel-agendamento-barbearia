@@ -36,7 +36,8 @@ const store = {
 const assets = {
   '/': ['index.html', 'text/html'],
   '/app.js': ['app.js', 'text/javascript'],
-  '/style.css': ['style.css', 'text/css']
+  '/style.css': ['style.css', 'text/css'],
+  '/logo-tf.png': ['logo-tf.png', 'image/png']
 };
 http.createServer(async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -47,7 +48,7 @@ http.createServer(async (req, res) => {
   const path = url.pathname;
   if (req.method === 'GET' && Object.hasOwn(assets, path)) {
     const [file, type] = assets[path];
-    res.writeHead(200, { 'Content-Type': type + '; charset=utf-8' });
+    res.writeHead(200, { 'Content-Type': type.startsWith('text/') ? type + '; charset=utf-8' : type });
     return res.end(readFileSync(new URL('./public/' + file, import.meta.url)));
   }
   const request = new Request(url, {

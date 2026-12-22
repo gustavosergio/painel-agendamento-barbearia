@@ -22,44 +22,30 @@ function message(root, text, error = false) {
   target.textContent = text;
   target.classList.toggle('error', error);
 }
-function bind(form, action) {
-  form.addEventListener('submit', async event => {
-    event.preventDefault();
-    const button = event.submitter || form.querySelector('button:not([type=button])');
-    if (!button || button.disabled) return;
-    button.disabled = true;
-    message(form, '');
-    try {
-      await action(Object.fromEntries(new FormData(form)));
-    } catch (error) {
-      message(form, error.message, true);
-    } finally {
-      button.disabled = false;
-    }
-  });
-}
 function summary(data) {
-  return '<p>' + escape(data.name) + ' · ' + escape(data.service) + ' · ' + money.format(data.price) + '</p><p>' + format(data.day) + ' às ' + escape(data.time) + '</p>';
+  return '<div class="receipt"><p><strong>' + escape(data.service) + ' · ' + money.format(data.price) + '</strong></p><p>' +
+    format(data.day) + ' às ' + escape(data.time) + '</p><p class="caption">' + escape(data.name) + '</p></div>';
 }
 function confirmed(data) {
-  app.innerHTML = '<section class="card narrow"><h2 tabindex="-1">Agendamento confirmado</h2>' + summary(data) +
+  app.innerHTML = '<section class="card"><h2 tabindex="-1">Agendamento confirmado</h2>' + summary(data) +
     '<p class="caption">Guarde a data e o horário do seu atendimento.</p><a href="/">Voltar para a agenda</a></section>';
   app.querySelector('h2').focus();
 }
 async function booking() {
   const info = await api('info');
-  app.innerHTML = '<div class="booking-layout"><section class="intro"><h1>Agende seu corte.</h1><p>Escolha um serviço e reserve seu horário na TF Barber Truck.</p>' +
-    '<address>Terraço Rosarinho<br>Rua Belmiro Correia, 42 · Encruzilhada<br>Seg a sex, 10h–19h · Sáb, 9h–16h</address></section>' +
-    '<form class="card"><h2>Horários disponíveis</h2><div class="cols"><label>Serviço<select name="service">' + options(info.services) +
+  app.innerHTML = '<form class="card"><div class="card-header"><h2>Agende seu horário</h2><p class="caption">Escolha um serviço e reserve em poucos passos.</p></div>' +
+    '<div class="cols service-date"><label>Serviço<select name="service">' + options(info.services) +
     '</select></label><label>Data<input type="date" name="day" required min="' + info.today + '" value="' + info.today +
-    '"></label></div><div><strong>Horário</strong><div class="slots" role="group" aria-label="Horários" aria-live="polite"></div></div><div class="cols">' +
-    fields + '</div><button type="submit" disabled>Confirmar agendamento</button>' + status + '</form></div>';
+    '"></label></div><div><div class="slots-heading"><strong>Horários disponíveis</strong><span class="caption">30 min por atendimento</span></div>' +
+    '<div class="slots" role="group" aria-label="Horários disponíveis" aria-live="polite"></div></div><div class="cols">' +
+    fields + '</div><button class="booking-submit" type="submit" disabled>Confirmar agendamento</button>' + status + '</form>';
   const form = app.querySelector('form');
   const grid = form.querySelector('.slots');
   const submit = form.querySelector('[type=submit]');
   const date = form.elements.day;
   let selected;
   let request = 0;
+  let submitting = false;
   async function refresh() {
     const current = ++request;
     selected = undefined;
@@ -70,13 +56,21 @@ async function booking() {
       const available = await api('slots?day=' + encodeURIComponent(date.value));
       if (current !== request) return;
       grid.innerHTML = available.length ? available.map(time =>
-        '<button type="button" class="secondary slot" aria-pressed="false">' + escape(time) + '</button>'
-      ).join('') : '<p class="caption">Sem horários disponíveis nesta data. Escolha outro dia.</p>';
+        '<button type="button" class="slot" aria-pressed="false">' + escape(time) + '</button>'
+      ).join('') : '<p class="caption">Sem horários nesta data. <button class="next-day" type="button">Ver próximo dia →</button></p>';
     } catch (error) {
       if (current === request) grid.textContent = error.message;
     }
   }
   grid.addEventListener('click', event => {
+    if (submitting) return;
+    if (event.target.matches('.next-day')) {
+      const nextDay = new Date(date.value + 'T12:00:00Z');
+      nextDay.setUTCDate(nextDay.getUTCDate() + 1);
+      date.value = nextDay.toISOString().slice(0, 10);
+      refresh();
+      return;
+    }
     if (!event.target.matches('.slot')) return;
     grid.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed', 'false');
     event.target.setAttribute('aria-pressed', 'true');
@@ -84,17 +78,27 @@ async function booking() {
     submit.disabled = false;
   });
   date.onchange = refresh;
-  bind(form, async data => {
-    if (!selected) return;
-    try { confirmed(await api('book', { ...data, time: selected })); }
-    catch (error) {
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!selected || submitting) return;
+    submitting = true;
+    submit.disabled = true;
+    submit.textContent = 'Confirmando…';
+    message(form, '');
+    try {
+      confirmed(await api('book', { ...Object.fromEntries(new FormData(form)), time: selected }));
+    } catch (error) {
       if (error.status === 409) await refresh();
-      throw error;
+      message(form, error.message, true);
+    } finally {
+      submitting = false;
+      submit.disabled = !selected;
+      submit.textContent = 'Confirmar agendamento';
     }
   });
   await refresh();
 }
 booking().catch(error => {
-  app.innerHTML = '<section class="card narrow"><h2>Não foi possível abrir a página</h2>' + status + '<a href="/">Voltar para a agenda</a></section>';
+  app.innerHTML = '<section class="card"><h2>Não foi possível abrir a agenda</h2>' + status + '<a href="/">Tentar novamente</a></section>';
   message(app, error.message, true);
 });
