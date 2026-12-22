@@ -11,6 +11,7 @@
     "build": "tsc --noEmit && vite build"
   },
   "dependencies": {
+    "@fontsource/barlow-condensed": "^5.3.1",
     "postgres": "^4.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

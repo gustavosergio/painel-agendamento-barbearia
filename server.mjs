@@ -37,11 +37,11 @@ const assets = {
   '/': ['index.html', 'text/html'],
   '/agendar': ['agendar.html', 'text/html'],
   '/agendar/': ['agendar.html', 'text/html'],
-  '/barbearia-interior.jpg': ['barbearia-interior.jpg', 'image/jpeg'],
   '/corte-na-tf.png': ['corte-na-tf.png', 'image/png'],
+  '/hero-barbearia.jpg': ['hero-barbearia.jpg', 'image/jpeg'],
   '/logo-tf.png': ['logo-tf.png', 'image/png']
 };
-const builtTypes = { css: 'text/css', js: 'text/javascript' };
+const builtTypes = { css: 'text/css', js: 'text/javascript', woff: 'font/woff', woff2: 'font/woff2' };
 http.createServer(async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Referrer-Policy', 'no-referrer');
@@ -49,7 +49,7 @@ http.createServer(async (req, res) => {
   res.setHeader('Content-Security-Policy', "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
   const url = new URL(req.url, 'http://localhost');
   const path = url.pathname;
-  const bundle = /^\/assets\/[\w-]+\.(css|js)$/.exec(path);
+  const bundle = /^\/assets\/[\w-]+\.(css|js|woff2?)$/.exec(path);
   const asset = Object.hasOwn(assets, path) ? assets[path] : bundle && [path.slice(1), builtTypes[bundle[1]]];
   if (req.method === 'GET' && asset) {
     const [file, type] = asset;
