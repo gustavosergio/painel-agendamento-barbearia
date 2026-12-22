@@ -1,0 +1,52 @@
+import { useEffect, useState } from 'react';
+
+export type Service = { name: string; price: number };
+type Info = { services: Service[]; today: string };
+export type BookingInput = { day: string; time: string; name: string; phone: string; service: string };
+export type Receipt = Omit<BookingInput, 'phone'> & { price: number };
+
+export const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+
+export class AgendaError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
+}
+
+async function api<T>(path: string, options?: RequestInit): Promise<T> {
+  const response = await fetch('/api/' + path, options);
+  if (!response.ok) {
+    const body = await response.json().catch(() => null);
+    throw new AgendaError(body?.error || 'Não foi possível concluir. Tente novamente.', response.status);
+  }
+  return response.json();
+}
+
+export function useInfo() {
+  const [info, setInfo] = useState<Info>();
+  const [error, setError] = useState('');
+  useEffect(() => {
+    const controller = new AbortController();
+    api<Info>('info', { signal: controller.signal }).then(setInfo).catch(reason => {
+      if (!controller.signal.aborted) setError(errorMessage(reason));
+    });
+    return () => controller.abort();
+  }, []);
+  return { info, error };
+}
+
+export function getSlots(day: string, signal: AbortSignal) {
+  return api<string[]>('slots?day=' + encodeURIComponent(day), { signal });
+}
+
+export function book(input: BookingInput) {
+  return api<Receipt>('book', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input)
+  });
+}
+
+export function errorMessage(error: unknown) {
+  return error instanceof Error ? error.message : 'Ocorreu um erro. Tente novamente.';
+}

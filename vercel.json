@@ -1,7 +1,7 @@
 {
-  "framework": null,
+  "framework": "vite",
   "regions": ["gru1"],
-  "outputDirectory": "public",
+  "outputDirectory": "dist",
   "rewrites": [
     { "source": "/agendar", "destination": "/agendar.html" },
     { "source": "/api/:action(info|slots|book)", "destination": "/api/agenda?action=:action" }

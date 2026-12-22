@@ -1,5 +1,5 @@
 import http from 'node:http';
-import { mkdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { agenda } from './agenda.mjs';
 
@@ -37,14 +37,11 @@ const assets = {
   '/': ['index.html', 'text/html'],
   '/agendar': ['agendar.html', 'text/html'],
   '/agendar/': ['agendar.html', 'text/html'],
-  '/app.js': ['app.js', 'text/javascript'],
-  '/landing.js': ['landing.js', 'text/javascript'],
-  '/landing.css': ['landing.css', 'text/css'],
   '/barbearia-interior.jpg': ['barbearia-interior.jpg', 'image/jpeg'],
   '/corte-na-tf.png': ['corte-na-tf.png', 'image/png'],
-  '/style.css': ['style.css', 'text/css'],
   '/logo-tf.png': ['logo-tf.png', 'image/png']
 };
+const builtTypes = { css: 'text/css', js: 'text/javascript' };
 http.createServer(async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Referrer-Policy', 'no-referrer');
@@ -52,10 +49,15 @@ http.createServer(async (req, res) => {
   res.setHeader('Content-Security-Policy', "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
   const url = new URL(req.url, 'http://localhost');
   const path = url.pathname;
-  if (req.method === 'GET' && Object.hasOwn(assets, path)) {
-    const [file, type] = assets[path];
-    res.writeHead(200, { 'Content-Type': type.startsWith('text/') ? type + '; charset=utf-8' : type });
-    return res.end(readFileSync(new URL('./public/' + file, import.meta.url)));
+  const bundle = /^\/assets\/[\w-]+\.(css|js)$/.exec(path);
+  const asset = Object.hasOwn(assets, path) ? assets[path] : bundle && [path.slice(1), builtTypes[bundle[1]]];
+  if (req.method === 'GET' && asset) {
+    const [file, type] = asset;
+    const source = new URL('./dist/' + file, import.meta.url);
+    if (existsSync(source)) {
+      res.writeHead(200, { 'Content-Type': type.startsWith('text/') ? type + '; charset=utf-8' : type });
+      return res.end(readFileSync(source));
+    }
   }
   const request = new Request(url, {
     method: req.method, headers: req.headers,

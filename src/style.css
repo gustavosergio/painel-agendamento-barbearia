@@ -1,3 +1,5 @@
+@import "tailwindcss";
+
 :root {
   color-scheme: light;
   --black: #161513;
@@ -94,13 +96,10 @@ h1 em { display: block; color: var(--gold); font-style: normal; }
   box-shadow: 0 14px 38px #0003;
   min-width: 0;
 }
-.card { display: grid; gap: 20px; }
 .card-header { padding-bottom: 16px; border-bottom: 1px solid var(--stroke); }
-h2 { font-size: clamp(1.7rem, 3.3vw, 2.5rem); letter-spacing: -.06em; line-height: 1.06; }
+h2 { font-weight: 750; font-size: clamp(1.7rem, 3.3vw, 2.5rem); letter-spacing: -.06em; line-height: 1.06; }
 .card-header p { margin-top: 7px; }
 .caption, .status { color: var(--quiet); font-size: .88rem; line-height: 1.5; }
-.cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.service-date { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
 label { display: grid; gap: 7px; font-size: .85rem; font-weight: 700; min-width: 0; }
 input, select, button { font: inherit; }
 input, select {
@@ -152,7 +151,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 .booking-submit:hover:not(:disabled) { background: #f2cd82; }
 .booking-submit:disabled { background: #e9dfcb; color: #655b4a; }
-.status:empty { display: none; }
 .status.error { color: #9a2921; }
 .receipt {
   border: 1px solid var(--stroke);
@@ -171,7 +169,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media (max-width: 900px) {
   .layout { gap: 20px; }
   .identity { padding-inline: 20px; }
-  .slots { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (max-width: 680px) {
   .wrap { width: calc(100% - 30px); }
@@ -193,10 +190,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .shop-details { margin-top: 5px; padding: 10px 2px 0; }
   .shop-details dd { font-size: .83rem; }
   .booking { padding: 18px; }
-  .card { gap: 16px; }
-}
-@media (max-width: 460px) {
-  .service-date { grid-template-columns: 1fr; }
 }
 @media (max-width: 390px) {
   .identity-main { grid-template-columns: 84px 1fr; gap: 9px; }
