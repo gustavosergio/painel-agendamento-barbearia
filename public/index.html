@@ -12,8 +12,8 @@
   <script type="module" src="/landing.js"></script>
 </head>
 <body>
-  <header class="top wrap">
-    <a class="wordmark" href="/" aria-label="TF Barber Truck, início">TF BARBER <strong>TRUCK</strong></a>
+  <header class="top wrap landing-top">
+    <a class="wordmark landing-brand" href="/" aria-label="TF Barber Truck, início"><img src="/logo-tf.png" width="1080" height="1080" alt=""><span>TF BARBER <strong>TRUCK</strong></span></a>
     <nav class="site-nav" aria-label="Navegação">
       <a href="#servicos">Serviços</a>
       <a href="#local">Localização</a>
@@ -21,15 +21,18 @@
     </nav>
   </header>
   <main>
-    <section class="wrap landing-hero">
-      <div class="hero-copy">
-        <p class="location">ROSARINHO, RECIFE</p>
-        <h1>TF Barber<br><em>Truck.</em></h1>
-        <p class="hero-text">Corte, barba e manutenção no Terraço Rosarinho.</p>
-        <a class="action" href="/agendar">Agendar horário <span aria-hidden="true">↗</span></a>
-      </div>
-      <div class="hero-mark">
-        <img class="brand-logo" src="/logo-tf.png" alt="Logo da TF Barber Truck" width="1080" height="1080">
+    <section class="landing-hero">
+      <img class="hero-photo" src="/corte-na-tf.png" alt="Barbeiro fazendo o acabamento de um corte na TF Barber Truck" width="854" height="566" fetchpriority="high">
+      <div class="hero-content wrap">
+        <div class="hero-copy">
+          <p class="location">ROSARINHO · RECIFE</p>
+          <h1>Seu corte.<br><em>Seu horário.</em></h1>
+          <p class="hero-text">Reserve seu atendimento na TF Barber Truck, no Terraço Rosarinho.</p>
+          <div class="hero-actions">
+            <a class="action" href="/agendar">Agendar horário <span aria-hidden="true">↗</span></a>
+            <a class="hero-secondary" href="#servicos">Serviços e preços <span aria-hidden="true">↓</span></a>
+          </div>
+        </div>
       </div>
     </section>
     <section id="servicos" class="service-section">
@@ -48,7 +51,7 @@
       </div>
       <figure class="location-photos">
         <img class="inside-photo" src="/barbearia-interior.jpg" width="158" height="131" alt="Vista interna da TF Barber Truck" loading="lazy">
-        <img class="outside-photo" src="/terraco-rosarinho.jpg" width="204" height="49" alt="Vista da rua junto ao Terraço Rosarinho" loading="lazy">
+        <figcaption>Interior da TF Barber Truck</figcaption>
       </figure>
     </section>
   </main>

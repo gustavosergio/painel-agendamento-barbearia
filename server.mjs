@@ -41,7 +41,7 @@ const assets = {
   '/landing.js': ['landing.js', 'text/javascript'],
   '/landing.css': ['landing.css', 'text/css'],
   '/barbearia-interior.jpg': ['barbearia-interior.jpg', 'image/jpeg'],
-  '/terraco-rosarinho.jpg': ['terraco-rosarinho.jpg', 'image/jpeg'],
+  '/corte-na-tf.png': ['corte-na-tf.png', 'image/png'],
   '/style.css': ['style.css', 'text/css'],
   '/logo-tf.png': ['logo-tf.png', 'image/png']
 };
