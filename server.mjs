@@ -46,7 +46,7 @@ http.createServer(async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Referrer-Policy', 'no-referrer');
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('Content-Security-Policy', "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+  res.setHeader('Content-Security-Policy', "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; frame-src https://www.google.com");
   const url = new URL(req.url, 'http://localhost');
   const path = url.pathname;
   const bundle = /^\/assets\/[\w-]+\.(css|js|woff2?)$/.exec(path);

@@ -1,6 +1,37 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useInfo, money, type Service } from './agenda-api';
 import '@fontsource/barlow-condensed/latin-700.css';
 import './landing.css';
+
+const shopCoordinates = '-8.0355343,-34.8958528';
+const mapEmbed = `https://www.google.com/maps?q=${shopCoordinates}&z=17&hl=pt-BR&output=embed`;
+const directions = `https://www.google.com/maps/dir/?api=1&destination=${shopCoordinates}`;
+
+function Reveal({ children }: { children: ReactNode }) {
+  const mask = useRef<HTMLSpanElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const element = mask.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setVisible(true);
+        observer.disconnect();
+      },
+      { threshold: 0.2 },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <span ref={mask} className="reveal-mask" data-visible={visible}>
+      <span className="reveal-text">{children}</span>
+    </span>
+  );
+}
 
 function PriceList({
   title,
@@ -93,13 +124,18 @@ export function Landing() {
           />
           <div className="hero-content wrap">
             <div className="hero-copy">
-              <p className="location">ROSARINHO · RECIFE</p>
+              <p className="location">
+                <Reveal>ROSARINHO · RECIFE</Reveal>
+              </p>
               <h1>
-                Estilo em
-                <br />
-                <em>cada corte.</em>
+                <Reveal>Estilo em</Reveal>
+                <Reveal>
+                  <em>cada corte.</em>
+                </Reveal>
               </h1>
-              <p className="hero-text">Corte, barba e manutenção na TF Barber Truck, no Terraço Rosarinho.</p>
+              <p className="hero-text">
+                <Reveal>Corte, barba e manutenção na TF Barber Truck, no Terraço Rosarinho.</Reveal>
+              </p>
               <div className="hero-actions mt-6 flex flex-wrap items-center gap-x-6 gap-y-3.5">
                 <a className="action" href="/agendar">
                   Agendar horário <span aria-hidden="true">↗</span>
@@ -124,7 +160,9 @@ export function Landing() {
         <section id="servicos" className="service-section">
           <div className="wrap">
             <div className="section-title">
-              <h2>Serviços e preços</h2>
+              <h2>
+                <Reveal>Serviços e preços</Reveal>
+              </h2>
             </div>
             <Prices />
           </div>
@@ -132,7 +170,9 @@ export function Landing() {
         <section id="local" className="visit-section">
           <div className="wrap visit">
             <div>
-              <h2>Onde estamos</h2>
+              <h2>
+                <Reveal>Onde estamos</Reveal>
+              </h2>
               <address>
                 <strong>Terraço Rosarinho</strong>
                 <br />
@@ -143,12 +183,7 @@ export function Landing() {
                 <br />
                 Sábado, 9h–16h
               </p>
-              <a
-                className="action outline"
-                href="https://www.google.com/maps/search/?api=1&amp;query=TF+Barber+Truck+Terra%C3%A7o+Rosarinho+Recife"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              <a className="action outline" href={directions} target="_blank" rel="noopener noreferrer">
                 Como chegar <span aria-hidden="true">↗</span>
               </a>
             </div>
@@ -162,6 +197,13 @@ export function Landing() {
               />
               <figcaption>Atendimento na TF Barber Truck</figcaption>
             </figure>
+            <iframe
+              className="location-map"
+              src={mapEmbed}
+              title="Mapa da TF Barber Truck no Terraço Rosarinho, em Recife"
+              loading="lazy"
+              allowFullScreen
+            />
           </div>
         </section>
       </main>
