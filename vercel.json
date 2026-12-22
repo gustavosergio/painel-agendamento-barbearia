@@ -4,9 +4,14 @@
   "outputDirectory": "dist",
   "rewrites": [
     { "source": "/agendar", "destination": "/agendar.html" },
+    { "source": "/teste", "destination": "/teste.html" },
     { "source": "/api/:action(info|slots|book)", "destination": "/api/agenda?action=:action" }
   ],
   "headers": [
+    {
+      "source": "/:page(teste|teste\\.html)",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
     {
       "source": "/(.*)",
       "headers": [

@@ -9,7 +9,8 @@ export default defineConfig({
     rolldownOptions: {
       input: {
         home: fileURLToPath(new URL('./index.html', import.meta.url)),
-        agenda: fileURLToPath(new URL('./agendar.html', import.meta.url))
+        agenda: fileURLToPath(new URL('./agendar.html', import.meta.url)),
+        teste: fileURLToPath(new URL('./teste.html', import.meta.url))
       }
     }
   }
