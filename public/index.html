@@ -4,35 +4,57 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#161513">
-  <title>Agendamento | TF Barber Truck</title>
+  <meta name="description" content="TF Barber Truck no Terraço Rosarinho, em Recife. Confira os serviços e agende seu horário online.">
+  <title>TF Barber Truck | Barbearia no Rosarinho, Recife</title>
   <link rel="icon" href="/logo-tf.png">
   <link rel="stylesheet" href="/style.css">
-  <script type="module" src="/app.js"></script>
+  <link rel="stylesheet" href="/landing.css">
+  <script type="module" src="/landing.js"></script>
 </head>
 <body>
   <header class="top wrap">
-    <a class="wordmark" href="/">TF BARBER <strong>TRUCK</strong></a>
-    <a class="instagram" href="https://www.instagram.com/tfbarbertruck/" target="_blank" rel="noopener noreferrer">Instagram <span aria-hidden="true">↗</span></a>
+    <a class="wordmark" href="/" aria-label="TF Barber Truck, início">TF BARBER <strong>TRUCK</strong></a>
+    <nav class="site-nav" aria-label="Navegação">
+      <a href="#servicos">Serviços</a>
+      <a href="#local">Localização</a>
+      <a class="nav-book" href="/agendar">Agendar <span aria-hidden="true">↗</span></a>
+    </nav>
   </header>
-  <main class="wrap layout">
-    <section class="identity" aria-label="TF Barber Truck">
-      <div class="identity-main">
-        <img class="brand-logo" src="/logo-tf.png" alt="Logo da TF Barber Truck" width="1080" height="1080">
-        <div class="identity-copy">
-          <p class="location">ROSARINHO, RECIFE</p>
-          <h1>Seu próximo <em>corte.</em></h1>
-        </div>
+  <main>
+    <section class="wrap landing-hero">
+      <div class="hero-copy">
+        <p class="location">ROSARINHO, RECIFE</p>
+        <h1>TF Barber<br><em>Truck.</em></h1>
+        <p class="hero-text">Corte, barba e manutenção no Terraço Rosarinho.</p>
+        <a class="action" href="/agendar">Agendar horário <span aria-hidden="true">↗</span></a>
       </div>
-      <dl class="shop-details">
-        <div><dt>Onde estamos</dt><dd>Terraço Rosarinho</dd></div>
-        <div><dt>Expediente</dt><dd>Seg–sex, 10h–19h<br>Sáb, 9h–16h</dd></div>
-      </dl>
+      <div class="hero-mark">
+        <img class="brand-logo" src="/logo-tf.png" alt="Logo da TF Barber Truck" width="1080" height="1080">
+      </div>
     </section>
-    <section id="app" class="booking" aria-label="Agendamento"><p role="status">Carregando agenda…</p></section>
+    <section id="servicos" class="service-section">
+      <div class="wrap">
+        <div class="section-title"><h2>Serviços e preços</h2><a href="/agendar">Ver horários <span aria-hidden="true">↗</span></a></div>
+        <div class="price-grid" id="prices" aria-live="polite"><p>Carregando preços…</p></div>
+        <noscript><p>Ative o JavaScript para ver os preços e acessar o agendamento.</p></noscript>
+      </div>
+    </section>
+    <section id="local" class="wrap visit">
+      <div>
+        <h2>Onde estamos</h2>
+        <address><strong>Terraço Rosarinho</strong><br>Rua Belmiro Correia, 42 · Encruzilhada, Recife</address>
+        <p>Segunda a sexta, 10h–19h<br>Sábado, 9h–16h</p>
+        <a class="action outline" href="https://www.google.com/maps/search/?api=1&amp;query=TF+Barber+Truck+Terra%C3%A7o+Rosarinho+Recife" target="_blank" rel="noopener noreferrer">Como chegar <span aria-hidden="true">↗</span></a>
+      </div>
+      <figure class="location-photos">
+        <img class="inside-photo" src="/barbearia-interior.jpg" width="158" height="131" alt="Vista interna da TF Barber Truck" loading="lazy">
+        <img class="outside-photo" src="/terraco-rosarinho.jpg" width="204" height="49" alt="Vista da rua junto ao Terraço Rosarinho" loading="lazy">
+      </figure>
+    </section>
   </main>
   <footer class="wrap footer">
-    <span>TF Barber Truck</span>
-    <a href="https://www.google.com/maps/search/?api=1&amp;query=TF+Barber+Truck+Terra%C3%A7o+Rosarinho+Recife" target="_blank" rel="noopener noreferrer">Como chegar <span aria-hidden="true">↗</span></a>
+    <span>TF Barber Truck · Recife, PE</span>
+    <a href="https://www.instagram.com/tfbarbertruck/" target="_blank" rel="noopener noreferrer">Instagram <span aria-hidden="true">↗</span></a>
   </footer>
 </body>
 </html>

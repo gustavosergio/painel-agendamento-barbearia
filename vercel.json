@@ -3,6 +3,7 @@
   "regions": ["gru1"],
   "outputDirectory": "public",
   "rewrites": [
+    { "source": "/agendar", "destination": "/agendar.html" },
     { "source": "/api/:action(info|slots|book)", "destination": "/api/agenda?action=:action" }
   ],
   "headers": [

@@ -28,7 +28,7 @@ function summary(data) {
 }
 function confirmed(data) {
   app.innerHTML = '<section class="card"><h2 tabindex="-1">Agendamento confirmado</h2>' + summary(data) +
-    '<p class="caption">Guarde a data e o horário do seu atendimento.</p><a href="/">Voltar para a agenda</a></section>';
+    '<p class="caption">Guarde a data e o horário do seu atendimento.</p><a href="/agendar">Voltar para a agenda</a></section>';
   app.querySelector('h2').focus();
 }
 async function booking() {
@@ -40,6 +40,8 @@ async function booking() {
     '<div class="slots" role="group" aria-label="Horários disponíveis" aria-live="polite"></div></div><div class="cols">' +
     fields + '</div><button class="booking-submit" type="submit" disabled>Confirmar agendamento</button>' + status + '</form>';
   const form = app.querySelector('form');
+  const service = new URLSearchParams(location.search).get('servico');
+  if (info.services.some(item => item.name === service)) form.elements.service.value = service;
   const grid = form.querySelector('.slots');
   const submit = form.querySelector('[type=submit]');
   const date = form.elements.day;
@@ -99,6 +101,6 @@ async function booking() {
   await refresh();
 }
 booking().catch(error => {
-  app.innerHTML = '<section class="card"><h2>Não foi possível abrir a agenda</h2>' + status + '<a href="/">Tentar novamente</a></section>';
+  app.innerHTML = '<section class="card"><h2>Não foi possível abrir a agenda</h2>' + status + '<a href="/agendar">Tentar novamente</a></section>';
   message(app, error.message, true);
 });

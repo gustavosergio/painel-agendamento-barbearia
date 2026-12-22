@@ -35,7 +35,13 @@ const store = {
 
 const assets = {
   '/': ['index.html', 'text/html'],
+  '/agendar': ['agendar.html', 'text/html'],
+  '/agendar/': ['agendar.html', 'text/html'],
   '/app.js': ['app.js', 'text/javascript'],
+  '/landing.js': ['landing.js', 'text/javascript'],
+  '/landing.css': ['landing.css', 'text/css'],
+  '/barbearia-interior.jpg': ['barbearia-interior.jpg', 'image/jpeg'],
+  '/terraco-rosarinho.jpg': ['terraco-rosarinho.jpg', 'image/jpeg'],
   '/style.css': ['style.css', 'text/css'],
   '/logo-tf.png': ['logo-tf.png', 'image/png']
 };

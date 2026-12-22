@@ -4,7 +4,7 @@ Demonstração do agendamento para clientes. A página lista os horários livres
 
 ## Experimentar
 
-Com Node.js 24 ou mais recente, execute npm start na raiz e abra <http://localhost:3000>. Use dados fictícios durante a demonstração.
+Com Node.js 24 ou mais recente, execute npm start na raiz e abra <http://localhost:3000>. A agenda fica em <http://localhost:3000/agendar>. Use dados fictícios durante a demonstração.
 
 O expediente é de segunda a sexta das 10h às 19h e sábado das 9h às 16h, no fuso de Recife. Cada serviço ocupa 30 minutos. O expediente, os serviços e os preços ficam definidos em `agenda.mjs`.
 
