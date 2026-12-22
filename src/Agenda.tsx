@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AgendaError, book, errorMessage, getSlots, money, useInfo, type Receipt, type Service } from './agenda-api';
+import { InstagramButton, WhatsAppButton } from './SocialLinks';
 
 const dateLabel = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'UTC' });
 
@@ -172,8 +173,12 @@ export function Agenda() {
       </main>
       <footer className="wrap footer">
         <span>TF Barber Truck</span>
-        <a href="https://www.google.com/maps/search/?api=1&amp;query=TF+Barber+Truck+Terra%C3%A7o+Rosarinho+Recife" target="_blank" rel="noopener noreferrer">Como chegar <span aria-hidden="true">↗</span></a>
+        <div className="footer-actions">
+          <a href="https://www.google.com/maps/search/?api=1&amp;query=TF+Barber+Truck+Terra%C3%A7o+Rosarinho+Recife" target="_blank" rel="noopener noreferrer">Como chegar <span aria-hidden="true">↗</span></a>
+          <InstagramButton />
+        </div>
       </footer>
+      <WhatsAppButton />
     </>
   );
 }

@@ -166,6 +166,33 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   font-size: .82rem;
 }
 .footer a { text-decoration: none; }
+.footer { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+.footer-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px 18px; }
+.instagram-follow { padding: 8px 12px; min-height: 44px; border: 1px solid #886843; color: #f4d7b0; }
+.instagram-follow:hover { background: #2d2419; }
+.footer .instagram-follow .instagram-follow-label { color: inherit; }
+.instagram-follow-label strong { display: block; color: var(--cream); }
+.floating-whatsapp {
+  position: fixed;
+  right: calc(16px + env(safe-area-inset-right, 0px));
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 20;
+  min-height: 46px;
+  padding: 10px 15px;
+  background: #174c38;
+  border: 1px solid #4e9b74;
+  color: #fff;
+  box-shadow: 0 4px 18px #0005;
+  text-decoration: none;
+  font-size: .86rem;
+}
+.floating-whatsapp:hover { background: #235c45; }
+.whatsapp-chat { position: relative; display: block; width: 15px; height: 13px; border: 1.5px solid currentColor; border-radius: 5px; }
+.whatsapp-chat::after { content: ''; position: absolute; bottom: -3px; left: 2px; width: 5px; height: 5px; border-left: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; background: #174c38; transform: skewY(-35deg); }
+@media (max-width: 540px) {
+  .footer { align-items: flex-start; flex-direction: column; }
+  .footer-actions { justify-content: flex-start; }
+}
 @media (max-width: 900px) {
   .layout { gap: 20px; }
   .identity { padding-inline: 20px; }

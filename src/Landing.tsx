@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useInfo, money, type Service } from './agenda-api';
+import { InstagramButton, WhatsAppButton } from './SocialLinks';
 import '@fontsource/barlow-condensed/latin-700.css';
 import './landing.css';
 
@@ -206,12 +207,11 @@ export function Landing() {
       <footer className="wrap footer landing-footer">
         <span>TF Barber Truck · Recife, PE</span>
         <div className="footer-actions">
-          <a href="https://www.instagram.com/tfbarbertruck/" target="_blank" rel="noopener noreferrer">
-            Instagram <span aria-hidden="true">↗</span>
-          </a>
+          <InstagramButton />
           <a className="action" href="/agendar">Agendar horário <span aria-hidden="true">↗</span></a>
         </div>
       </footer>
+      <WhatsAppButton />
     </>
   );
 }
