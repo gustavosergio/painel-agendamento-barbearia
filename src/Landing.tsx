@@ -28,7 +28,7 @@ function Reveal({ children }: { children: ReactNode }) {
 
   return (
     <span ref={mask} className="reveal-mask" data-visible={visible}>
-      <span className="reveal-text">{children}</span>
+      <span className="reveal-clip"><span className="reveal-text">{children}</span></span>
     </span>
   );
 }

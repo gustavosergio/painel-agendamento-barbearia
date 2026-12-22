@@ -1,7 +1,7 @@
 :root { --landing-dark: #11100e; --landing-gold: #dbad6e; --landing-rule: #493827; }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
-  .reveal-mask {
+  .reveal-clip {
     clip-path: inset(-.18em -.08em 115% -.08em);
     transition: clip-path 1.25s cubic-bezier(.22, .65, .28, 1);
   }
@@ -9,12 +9,12 @@
     transform: translateY(.85em);
     transition: transform 1.35s cubic-bezier(.22, .65, .28, 1);
   }
-  .reveal-mask[data-visible="true"] { clip-path: inset(-.18em -.08em -.18em -.08em); }
-  .reveal-mask[data-visible="true"] > .reveal-text { transform: translateY(0); }
-  .hero-copy h1 .reveal-mask:nth-child(2), .hero-copy h1 .reveal-mask:nth-child(2) .reveal-text { transition-delay: 180ms; }
-  .hero-text .reveal-mask, .hero-text .reveal-text { transition-delay: 300ms; }
+  .reveal-mask[data-visible="true"] .reveal-clip { clip-path: inset(-.18em -.08em -.18em -.08em); }
+  .reveal-mask[data-visible="true"] .reveal-text { transform: translateY(0); }
+  .hero-copy h1 .reveal-mask:nth-child(2) :is(.reveal-clip, .reveal-text) { transition-delay: 180ms; }
+  .hero-text :is(.reveal-clip, .reveal-text) { transition-delay: 300ms; }
 }
-.reveal-mask, .reveal-text { display: block; }
+.reveal-mask, .reveal-clip, .reveal-text { display: block; }
 #servicos, #local { scroll-margin-top: 12px; }
 .landing-header {
   background: var(--landing-dark);
