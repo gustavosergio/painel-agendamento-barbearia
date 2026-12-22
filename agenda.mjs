@@ -1,4 +1,13 @@
-const services = ['Corte', 'Barba', 'Corte + barba'];
+const services = [
+  { name: 'Corte', price: 50 },
+  { name: 'Barba e corte', price: 70 },
+  { name: 'Barba', price: 40 },
+  { name: 'Platinado', price: 100 },
+  { name: 'Sobrancelha', price: 15 },
+  { name: 'Manutenção de corte', price: 25 },
+  { name: 'Manutenção de barba e corte', price: 45 },
+  { name: 'Manutenção de barba', price: 20 }
+];
 const slots = Array.from({ length: 48 }, (_, i) => String(Math.floor(i / 2)).padStart(2, '0') + (i % 2 ? ':30' : ':00'));
 const timeZone = 'America/Recife';
 const dateFormat = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -14,9 +23,10 @@ async function available(day, store) {
   const currentDay = today();
   if (weekday === 0 || day < currentDay) return [];
   const opening = weekday === 6 ? '09:00' : '10:00';
+  const closing = weekday === 6 ? '16:00' : '19:00';
   const occupied = new Set(await store.occupied(day));
   const currentTime = timeFormat.format(new Date());
-  return slots.filter(time => opening <= time && time < '20:00' &&
+  return slots.filter(time => opening <= time && time < closing &&
     (day > currentDay || time > currentTime) && !occupied.has(time));
 }
 function clean(value, max) { return typeof value === 'string' ? value.trim().replace(/\s+/g, ' ').slice(0, max) : ''; }
@@ -25,12 +35,13 @@ async function reserve(body, store) {
   const name = clean(body.name, 90);
   const phone = clean(body.phone, 30);
   const service = clean(body.service, 80);
-  if (!name || !/^\+?[\d() .-]+$/.test(phone) || !/^\d{10,13}$/.test(phone.replace(/\D/g, '')) || !services.includes(service)) {
+  const selected = services.find(item => item.name === service);
+  if (!name || !/^\+?[\d() .-]+$/.test(phone) || !/^\d{10,13}$/.test(phone.replace(/\D/g, '')) || !selected) {
     fail(400, 'Confira o nome, o telefone e o serviço.');
   }
   if (!(await available(day, store)).includes(time)) fail(409, 'Este horário não está disponível. Escolha outro.');
   if (!(await store.reserve({ day, time, name, phone, service }))) fail(409, 'Este horário não está disponível. Escolha outro.');
-  return { day, time, name, service };
+  return { day, time, name, service, price: selected.price };
 }
 
 export async function agenda(request, action, store) {

@@ -6,10 +6,12 @@ Demonstração do agendamento para clientes. A página lista os horários livres
 
 Com Node.js 24 ou mais recente, execute npm start na raiz e abra <http://localhost:3000>. Use dados fictícios durante a demonstração.
 
-O expediente de exemplo é de segunda a sexta das 10h às 20h e sábado das 9h às 20h, no fuso de Recife. Corte, barba e corte + barba ocupam um horário de 30 minutos cada. O expediente e os serviços ficam definidos em `agenda.mjs`.
+O expediente é de segunda a sexta das 10h às 19h e sábado das 9h às 16h, no fuso de Recife. Cada serviço ocupa 30 minutos. O expediente, os serviços e os preços ficam definidos em `agenda.mjs`.
 
 ## Hospedar
 
 Na Vercel, conecte o Supabase do Marketplace ao projeto em Production. A função usa `POSTGRES_URL` fornecida pela integração ou `DATABASE_URL` se você configurar manualmente a URI do pooler de transações. A tabela de reservas é criada em um esquema privado no primeiro acesso à disponibilidade. Publique com `npx vercel --prod`.
+
+O arquivo `supabase-ca.crt` contém o [certificado público do Supabase](https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt) para verificar a conexão com o banco.
 
 Para hospedar como serviço Node.js independente, use HTTPS, `NODE_ENV=production` e armazenamento persistente para `data/`. A variável `PORT` define a porta, com 3000 como padrão.

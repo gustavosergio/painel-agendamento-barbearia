@@ -1,12 +1,17 @@
+import { readFileSync } from 'node:fs';
 import postgres from 'postgres';
 import { agenda } from '../agenda.mjs';
 
 let database;
 let schema;
+const ca = readFileSync(new URL('../supabase-ca.crt', import.meta.url), 'utf8');
 async function connect() {
   const connection = process.env.DATABASE_URL || process.env.POSTGRES_URL;
   if (!connection) throw Object.assign(new Error('A agenda ainda está sendo configurada.'), { status: 503 });
-  database ??= postgres(connection, { prepare: false, max: 2, ssl: 'verify-full', connect_timeout: 5, idle_timeout: 20 });
+  database ??= postgres(connection, {
+    prepare: false, max: 2, max_pipeline: 1, ssl: { ca, rejectUnauthorized: true },
+    connect_timeout: 5, idle_timeout: 20
+  });
   schema ??= database.begin(async sql => {
     await sql`SELECT pg_advisory_xact_lock(7312046)`;
     await sql`CREATE SCHEMA IF NOT EXISTS tf_agenda`;

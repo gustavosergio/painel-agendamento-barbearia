@@ -3,7 +3,10 @@ const escape = value => String(value).replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 }[char]));
 const format = day => new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(day + 'T12:00:00Z'));
-const options = values => values.map(value => '<option>' + escape(value) + '</option>').join('');
+const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+const options = services => services.map(({ name, price }) =>
+  '<option value="' + escape(name) + '">' + escape(name) + ' · ' + money.format(price) + '</option>'
+).join('');
 const fields = '<label>Nome<input name="name" required maxlength="90" autocomplete="name"></label><label>Telefone<input name="phone" required maxlength="30" type="tel" autocomplete="tel" placeholder="(81) 99999-9999"></label>';
 const status = '<p class="status" role="status"></p>';
 async function api(path, body) {
@@ -36,7 +39,7 @@ function bind(form, action) {
   });
 }
 function summary(data) {
-  return '<p>' + escape(data.name) + ' · ' + escape(data.service) + '</p><p>' + format(data.day) + ' às ' + escape(data.time) + '</p>';
+  return '<p>' + escape(data.name) + ' · ' + escape(data.service) + ' · ' + money.format(data.price) + '</p><p>' + format(data.day) + ' às ' + escape(data.time) + '</p>';
 }
 function confirmed(data) {
   app.innerHTML = '<section class="card narrow"><h2 tabindex="-1">Agendamento confirmado</h2>' + summary(data) +
@@ -46,7 +49,7 @@ function confirmed(data) {
 async function booking() {
   const info = await api('info');
   app.innerHTML = '<div class="booking-layout"><section class="intro"><h1>Agende seu corte.</h1><p>Escolha um serviço e reserve seu horário na TF Barber Truck.</p>' +
-    '<address>Terraço Rosarinho<br>Rua Belmiro Correia, 42 · Encruzilhada</address></section>' +
+    '<address>Terraço Rosarinho<br>Rua Belmiro Correia, 42 · Encruzilhada<br>Seg a sex, 10h–19h · Sáb, 9h–16h</address></section>' +
     '<form class="card"><h2>Horários disponíveis</h2><div class="cols"><label>Serviço<select name="service">' + options(info.services) +
     '</select></label><label>Data<input type="date" name="day" required min="' + info.today + '" value="' + info.today +
     '"></label></div><div><strong>Horário</strong><div class="slots" role="group" aria-label="Horários" aria-live="polite"></div></div><div class="cols">' +
