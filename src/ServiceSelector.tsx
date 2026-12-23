@@ -59,11 +59,9 @@ function summarize(selected: typeof initialSelection, catalog: Service[]) {
 export function ServiceSelector({
   services,
   error,
-  trial = false,
 }: {
   services?: Service[];
   error: string;
-  trial?: boolean;
 }) {
   const [selected, setSelected] = useState(initialSelection);
   const summaryTitleId = useId();
@@ -85,7 +83,7 @@ export function ServiceSelector({
         </header>
         <div className="test-selection" role="status" aria-live="polite" aria-atomic="true">
           {error ? (
-            <p>Não foi possível carregar os preços. {trial && <a href="/teste">Tentar novamente</a>}</p>
+            <p>Não foi possível carregar os preços.</p>
           ) : empty ? (
             <p>Toque no rosto para montar seu atendimento.</p>
           ) : !services ? (
@@ -133,13 +131,7 @@ export function ServiceSelector({
             Agendar
           </button>
         )}
-        {trial ? (
-          <p className="test-premise">
-            <strong>Premissa a validar com o barbeiro:</strong> platinado substitui o corte neste teste.
-          </p>
-        ) : (
-          selected.bleach && <p className="test-premise">Nesta seleção, o platinado substitui o corte.</p>
-        )}
+        {selected.bleach && <p className="test-premise">Nesta seleção, o platinado substitui o corte.</p>}
       </section>
     </div>
   );
