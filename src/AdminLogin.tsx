@@ -30,8 +30,8 @@ export function AdminLogin({ checking, busy = false, error, onSubmit }: Props) {
               !error && <p className="admin-access-status" role="status">Verificando acesso…</p>
             ) : (
               <form className="admin-access-form" onSubmit={onSubmit}>
-                <label htmlFor="admin-email">E-mail</label>
-                <input id="admin-email" name="email" type="email" autoComplete="username" required disabled={busy} />
+                <label htmlFor="admin-username">Nome de usuário</label>
+                <input id="admin-username" name="username" type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} required disabled={busy} />
                 <label htmlFor="admin-password">Senha</label>
                 <div className="admin-password">
                   <input id="admin-password" name="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" required disabled={busy} />

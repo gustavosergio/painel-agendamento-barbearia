@@ -22,7 +22,7 @@ Para hospedar como serviço Node.js independente, use HTTPS, `NODE_ENV=productio
 
 ## Painel de agenda
 
-Crie a conta do barbeiro em **Authentication → Users** no Supabase. Configure o **User UID** autorizado como `ADMIN_USER_ID` na Vercel. Mantenha `SUPABASE_URL` e a chave pública (`SUPABASE_PUBLISHABLE_KEY` ou `SUPABASE_ANON_KEY`) disponíveis no servidor. A integração do Marketplace pode fornecer essas variáveis. Acesse `/admin` com o e-mail e a senha do Supabase Auth. A autenticação local do painel também usa o Supabase quando configurado. Use um banco de desenvolvimento para testes de escrita.
+Crie a conta do barbeiro em **Authentication → Users** no Supabase. Configure o **User UID** autorizado como `ADMIN_USER_ID`, o nome de usuário como `ADMIN_USERNAME` e o e-mail dessa conta como `ADMIN_LOGIN_EMAIL` na Vercel. Mantenha `SUPABASE_URL` e a chave pública (`SUPABASE_PUBLISHABLE_KEY` ou `SUPABASE_ANON_KEY`) disponíveis no servidor. A integração do Marketplace pode fornecer essas variáveis. Acesse `/admin` com o nome de usuário e a senha do Supabase Auth. A autenticação local do painel também usa o Supabase quando configurado. Use um banco de desenvolvimento para testes de escrita.
 
 A migração `supabase-agenda.sql` roda sob bloqueio transacional na primeira conexão. Reservas legadas passadas são classificadas como concluídas e as futuras como confirmadas. Se existirem reservas futuras legadas no mesmo telefone, revise os casos com a barbearia antes da migração. O banco rejeita qualquer conflito em vez de escolher qual reserva liberar.
 

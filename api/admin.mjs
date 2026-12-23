@@ -87,8 +87,15 @@ export default {
         if (!body || typeof body !== 'object' || Array.isArray(body)) fail(400, 'Dados inválidos.');
         if (body.action === 'logout') return reply({ ok: true }, 200, { 'Set-Cookie': cookie('', 0) });
         if (body.action === 'login') {
+          const username = process.env.ADMIN_USERNAME?.trim().toLowerCase();
+          const email = process.env.ADMIN_LOGIN_EMAIL?.trim();
+          if (!username || !email) fail(503, 'Painel ainda não configurado.');
+          if (typeof body.username !== 'string' || body.username.trim().toLowerCase() !== username ||
+              typeof body.password !== 'string' || !body.password) {
+            fail(401, 'Não foi possível entrar. Confira suas credenciais.');
+          }
           const response = await auth('token?grant_type=password', {
-            method: 'POST', body: JSON.stringify({ email: body.email, password: body.password })
+            method: 'POST', body: JSON.stringify({ email, password: body.password })
           });
           if (!response.ok) fail(response.status === 429 ? 429 : response.status >= 500 ? 503 : 401, 'Não foi possível entrar. Confira suas credenciais.');
           const session = await response.json();
