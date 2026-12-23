@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client';
-import { PrivacyLinks, whatsapp } from './PrivacyLinks';
+import { PrivacyFooter, whatsapp } from './PrivacyLinks';
 import './style.css';
 
 createRoot(document.getElementById('root')!).render(
@@ -31,7 +31,7 @@ createRoot(document.getElementById('root')!).render(
       </p>
     </article>
     <footer className="mt-8">
-      <PrivacyLinks />
+      <PrivacyFooter />
     </footer>
   </main>,
 );

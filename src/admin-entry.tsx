@@ -1,7 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useInfo } from './agenda-api';
-import { PrivacyLinks, whatsapp } from './PrivacyLinks';
+import { PrivacyFooter, whatsapp } from './PrivacyLinks';
 import './style.css';
 
 type Row = {
@@ -393,7 +393,7 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
         </>
       )}
       <footer>
-        <PrivacyLinks />
+        <PrivacyFooter />
       </footer>
     </main>
   );

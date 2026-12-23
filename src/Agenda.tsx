@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AgendaError, book, errorMessage, getSlots, money, useInfo, type Receipt, type Service } from './agenda-api';
 import { InstagramButton, WhatsAppButton } from './SocialLinks';
 import { BookingCalendar } from './BookingCalendar';
-import { PrivacyLinks, whatsapp } from './PrivacyLinks';
+import { PrivacyFooter, whatsapp } from './PrivacyLinks';
 
 const dateLabel = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'UTC' });
 const shopMap = 'https://www.google.com/maps/search/?api=1&query=TFBarber+Truck+Recife+Rua+Belmiro+Correia+42';
@@ -196,7 +196,7 @@ export function Agenda() {
         </section>
       </main>
       <footer className="wrap footer">
-        <PrivacyLinks />
+        <PrivacyFooter />
         <div className="footer-actions">
           <a href={shopMap} target="_blank" rel="noopener noreferrer">Como chegar <span aria-hidden="true">↗</span></a>
           <InstagramButton />

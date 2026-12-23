@@ -4,13 +4,11 @@ export function whatsapp(message: string, number = phone) {
   return 'https://wa.me/' + number + (message ? '?text=' + encodeURIComponent(message) : '');
 }
 
-export function PrivacyLinks() {
+export function PrivacyFooter() {
   return (
     <div className="grid gap-1">
       <span>© 2026 TF Barber Truck. Todos os direitos reservados.</span>
-      <a className="underline" href="/privacidade">
-        Privacidade
-      </a>
+      <span className="w-fit rounded border border-current/25 px-2 py-1">Privacidade</span>
     </div>
   );
 }
