@@ -3,11 +3,17 @@
   "regions": ["gru1"],
   "outputDirectory": "dist",
   "rewrites": [
+    { "source": "/admin", "destination": "/admin.html" },
+    { "source": "/privacidade", "destination": "/privacidade.html" },
     { "source": "/agendar", "destination": "/agendar.html" },
     { "source": "/teste", "destination": "/teste.html" },
     { "source": "/api/:action(info|slots|book)", "destination": "/api/agenda?action=:action" }
   ],
   "headers": [
+    {
+      "source": "/videos/:file(hero-v1\\.mp4|hero-v1\\.webm)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    },
     {
       "source": "/:page(teste|teste\\.html)",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]

@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 
 const motionPreference = '(prefers-reduced-motion: reduce)';
 const defaultSources = [
-  { src: '/videos/hero.webm', type: 'video/webm' },
-  { src: '/videos/hero.mp4', type: 'video/mp4' }
+  { src: '/videos/hero-v1.webm', type: 'video/webm' },
+  { src: '/videos/hero-v1.mp4', type: 'video/mp4' }
 ];
 
 export function HeroVideo({ poster = '/videos/hero-poster.jpg', sources = defaultSources }: {

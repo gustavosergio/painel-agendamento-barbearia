@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 export type Service = { name: string; price: number };
 type Info = { services: Service[]; today: string; lastDay: string };
 export type BookingInput = { day: string; time: string; name: string; phone: string; service: string };
-export type Receipt = Omit<BookingInput, 'phone'> & { price: number };
+export type Receipt = Omit<BookingInput, 'phone'> & { price: number; code: string };
 
 export const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
@@ -14,7 +14,7 @@ export class AgendaError extends Error {
 }
 
 async function api<T>(path: string, options?: RequestInit): Promise<T> {
-  const response = await fetch('/api/' + path, options);
+  const response = await fetch('/api/' + path, { ...options, cache: 'no-store' });
   if (!response.ok) {
     const body = await response.json().catch(() => null);
     throw new AgendaError(body?.error || 'Não foi possível concluir. Tente novamente.', response.status);

@@ -3,6 +3,7 @@ import { useInfo, money, type Service } from './agenda-api';
 import { InstagramButton, WhatsAppButton } from './SocialLinks';
 import { GoogleReviews } from './GoogleReviews';
 import { HeroVideo } from './HeroVideo';
+import { PrivacyLinks } from './PrivacyLinks';
 import { ServiceSelector } from './ServiceSelector';
 import '@fontsource/barlow-condensed/latin-700.css';
 import './landing.css';
@@ -213,7 +214,7 @@ export function Landing() {
         </section>
       </main>
       <footer className="wrap footer landing-footer">
-        <span>TF Barber Truck · Recife, PE</span>
+        <PrivacyLinks />
         <div className="footer-actions">
           <InstagramButton />
           <a className="action" href="/agendar">

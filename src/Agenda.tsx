@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AgendaError, book, errorMessage, getSlots, money, useInfo, type Receipt, type Service } from './agenda-api';
 import { InstagramButton, WhatsAppButton } from './SocialLinks';
 import { BookingCalendar } from './BookingCalendar';
+import { PrivacyLinks, whatsapp } from './PrivacyLinks';
 
 const dateLabel = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'UTC' });
 const shopMap = 'https://www.google.com/maps/search/?api=1&query=TFBarber+Truck+Recife+Rua+Belmiro+Correia+42';
@@ -11,13 +12,17 @@ function Confirmation({ receipt }: { receipt: Receipt }) {
   useEffect(() => heading.current?.focus(), []);
   return (
     <section className="grid gap-5">
-      <h2 tabIndex={-1} ref={heading}>Agendamento confirmado</h2>
+      <h2 tabIndex={-1} ref={heading}>Aguardando confirmação</h2>
       <div className="receipt">
         <p><strong>{receipt.service} · {money.format(receipt.price)}</strong></p>
         <p>{dateLabel.format(new Date(receipt.day + 'T12:00:00Z'))} às {receipt.time}</p>
         <p className="caption">{receipt.name}</p>
       </div>
-      <p className="caption">Guarde a data e o horário do seu atendimento.</p>
+      <p>Envie a mensagem pelo WhatsApp para o Jonas confirmar seu horário.</p>
+      <a className="booking-submit rounded-lg text-center font-bold" target="_blank" rel="noreferrer" href={whatsapp(
+        'Olá! Quero confirmar meu agendamento na TF Barber Truck.\nNome: ' + receipt.name + '\nServiço: ' + receipt.service +
+        '\nData: ' + dateLabel.format(new Date(receipt.day + 'T12:00:00Z')) + '\nHorário: ' + receipt.time + '\nCódigo: ' + receipt.code
+      )}>Enviar confirmação pelo WhatsApp</a>
       <a href="/agendar">Voltar para a agenda</a>
     </section>
   );
@@ -136,8 +141,10 @@ function BookingForm({ today, lastDay, services }: { today: string; lastDay: str
         </div>
       )}
       <button className="booking-submit" type="submit" disabled={!canSubmit}>
-        {submitting ? 'Confirmando…' : 'Confirmar agendamento'}
+        {submitting ? 'Enviando…' : 'Solicitar agendamento'}
       </button>
+      {/* TODO: validar com o barbeiro tolerância de atraso, prazos de cancelamento e consequências de falta. */}
+      <p className="caption">Se precisar cancelar ou remarcar, fale com a barbearia pelo <a className="underline" href={whatsapp('Olá! Preciso alterar meu agendamento.')} target="_blank" rel="noreferrer">WhatsApp</a>. Em caso de atraso ou falta, consulte a equipe sobre seu horário. <a className="underline" href="/privacidade">Privacidade</a></p>
       {error && <p className="status error" role="alert">{error}</p>}
     </form>
   );
@@ -189,7 +196,7 @@ export function Agenda() {
         </section>
       </main>
       <footer className="wrap footer">
-        <span>TF Barber Truck</span>
+        <PrivacyLinks />
         <div className="footer-actions">
           <a href={shopMap} target="_blank" rel="noopener noreferrer">Como chegar <span aria-hidden="true">↗</span></a>
           <InstagramButton />

@@ -1,7 +1,10 @@
 import http from 'node:http';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
+import { randomUUID } from 'node:crypto';
 import { agenda } from './agenda.mjs';
+import { store as supabaseStore } from './agenda-store.mjs';
+import admin from './api/admin.mjs';
 
 const port = Number(process.env.PORT || 3000);
 const production = process.env.NODE_ENV === 'production';
@@ -17,21 +20,27 @@ db.exec(`
   );
   CREATE UNIQUE INDEX IF NOT EXISTS active_slot ON bookings(day,time) WHERE status='active';
 `);
-const busy = db.prepare("SELECT time FROM bookings WHERE day=? AND status='active'");
-const insert = db.prepare("INSERT INTO bookings(day,time,kind,name,phone,service) VALUES (?,?,'booking',?,?,?)");
+db.exec(`
+  CREATE UNIQUE INDEX IF NOT EXISTS pending_phone ON bookings(phone) WHERE status='pending';
+  CREATE UNIQUE INDEX IF NOT EXISTS pending_slot ON bookings(day,time) WHERE status IN ('active','pending');
+`);
+const busy = db.prepare("SELECT time FROM bookings WHERE day=? AND status IN ('active','pending')");
+const insert = db.prepare("INSERT INTO bookings(day,time,kind,name,phone,service,token,status) VALUES (?,?,'booking',?,?,?,?,'pending')");
 
-const store = {
+const localStore = {
   occupied: day => busy.all(day).map(row => row.time),
   reserve({ day, time, name, phone, service }) {
     try {
-      insert.run(day, time, name, phone, service);
-      return true;
+      const code = randomUUID();
+      insert.run(day, time, name, phone, service, code);
+      return code;
     } catch (error) {
       if (error.errcode === 2067) return false;
       throw error;
     }
   }
 };
+const store = process.env.DATABASE_URL || process.env.POSTGRES_URL ? supabaseStore : localStore;
 
 const assets = {
   '/': ['index.html', 'text/html'],
@@ -39,10 +48,12 @@ const assets = {
   '/agendar/': ['agendar.html', 'text/html'],
   '/teste': ['teste.html', 'text/html'],
   '/teste/': ['teste.html', 'text/html'],
+  '/admin': ['admin.html', 'text/html'],
+  '/privacidade': ['privacidade.html', 'text/html'],
   '/corte-na-tf.png': ['corte-na-tf.png', 'image/png'],
   '/videos/hero-poster.jpg': ['videos/hero-poster.jpg', 'image/jpeg'],
-  '/videos/hero.mp4': ['videos/hero.mp4', 'video/mp4'],
-  '/videos/hero.webm': ['videos/hero.webm', 'video/webm'],
+  '/videos/hero-v1.mp4': ['videos/hero-v1.mp4', 'video/mp4'],
+  '/videos/hero-v1.webm': ['videos/hero-v1.webm', 'video/webm'],
   '/logo-tf.png': ['logo-tf.png', 'image/png']
 };
 const builtTypes = { css: 'text/css', js: 'text/javascript', woff: 'font/woff', woff2: 'font/woff2' };
@@ -60,6 +71,9 @@ http.createServer(async (req, res) => {
     const [file, type] = asset;
     const source = new URL('./dist/' + file, import.meta.url);
     if (existsSync(source)) {
+      if (file === 'videos/hero-v1.mp4' || file === 'videos/hero-v1.webm') {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      }
       res.writeHead(200, { 'Content-Type': type.startsWith('text/') ? type + '; charset=utf-8' : type });
       return res.end(readFileSync(source));
     }
@@ -68,7 +82,8 @@ http.createServer(async (req, res) => {
     method: req.method, headers: req.headers,
     ...(['GET', 'HEAD'].includes(req.method) ? {} : { body: req, duplex: 'half' })
   });
-  const response = await agenda(request, path.startsWith('/api/') ? path.slice(5) : '', store);
+  const response = path === '/api/admin' ? await admin.fetch(request) :
+    await agenda(request, path.startsWith('/api/') ? path.slice(5) : '', store);
   res.writeHead(response.status, Object.fromEntries(response.headers));
   res.end(await response.text());
 }).listen(port, production ? '0.0.0.0' : '127.0.0.1', () => console.log('Agenda disponível na porta ' + port));

@@ -19,3 +19,13 @@ Na Vercel, conecte o Supabase do Marketplace ao projeto em Production. A funçã
 O arquivo `supabase-ca.crt` contém o [certificado público do Supabase](https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt) para verificar a conexão com o banco.
 
 Para hospedar como serviço Node.js independente, use HTTPS, `NODE_ENV=production` e armazenamento persistente para `data/`. A variável `PORT` define a porta, com 3000 como padrão.
+
+## Painel de agenda
+
+Crie a conta do barbeiro em **Authentication → Users** no Supabase. Configure o **User UID** autorizado como `ADMIN_USER_ID` na Vercel. Mantenha `SUPABASE_URL` e a chave pública (`SUPABASE_PUBLISHABLE_KEY` ou `SUPABASE_ANON_KEY`) disponíveis no servidor. A integração do Marketplace pode fornecer essas variáveis. Acesse `/admin` com o e-mail e a senha do Supabase Auth. A autenticação local do painel também usa o Supabase quando configurado. Use um banco de desenvolvimento para testes de escrita.
+
+A migração `supabase-agenda.sql` roda sob bloqueio transacional na primeira conexão. Reservas legadas passadas são classificadas como concluídas e as futuras como confirmadas. Se existirem reservas futuras legadas no mesmo telefone, revise os casos com a barbearia antes da migração. O banco rejeita qualquer conflito em vez de escolher qual reserva liberar.
+
+Solicitações do site ficam pendentes. O cliente envia a mensagem de confirmação pelo WhatsApp com o código, e o barbeiro confirma ou desmarca no painel. Encaixes manuais entram confirmados e usam a mesma restrição de ocupação. Para bloquear um dia inteiro, deixe o intervalo de 00:00 a 24:00.
+
+Troque a versão nos caminhos do vídeo do hero sempre que substituir os arquivos, pois os endereços versionados usam cache de um ano. A disponibilidade é consultada sem cache.

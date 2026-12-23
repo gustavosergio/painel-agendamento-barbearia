@@ -1,4 +1,4 @@
-const services = [
+export const services = [
   { name: 'Corte', price: 50 },
   { name: 'Barba e corte', price: 70 },
   { name: 'Barba', price: 40 },
@@ -8,11 +8,11 @@ const services = [
   { name: 'Manutenção de barba e corte', price: 45 },
   { name: 'Manutenção de barba', price: 20 }
 ];
-const slots = Array.from({ length: 48 }, (_, i) => String(Math.floor(i / 2)).padStart(2, '0') + (i % 2 ? ':30' : ':00'));
+export const slots = Array.from({ length: 48 }, (_, i) => String(Math.floor(i / 2)).padStart(2, '0') + (i % 2 ? ':30' : ':00'));
 const timeZone = 'America/Recife';
 const dateFormat = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' });
 const timeFormat = new Intl.DateTimeFormat('pt-BR', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-const today = () => dateFormat.format(new Date());
+export const today = () => dateFormat.format(new Date());
 
 function lastBookableDay(currentDay) {
   const date = new Date(currentDay + 'T12:00:00Z');
@@ -23,11 +23,15 @@ function lastBookableDay(currentDay) {
     .toISOString().slice(0, 10);
 }
 
-function fail(status, message) { throw Object.assign(new Error(message), { status }); }
-async function available(day, store) {
+export function fail(status, message) { throw Object.assign(new Error(message), { status }); }
+export function parseDay(day) {
   if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day)) fail(400, 'Informe uma data válida.');
   const date = new Date(day + 'T12:00:00Z');
   if (Number.isNaN(+date) || date.toISOString().slice(0, 10) !== day) fail(400, 'Informe uma data válida.');
+  return date;
+}
+async function available(day, store) {
+  const date = parseDay(day);
   const weekday = date.getUTCDay();
   const currentDay = today();
   if (weekday === 0 || day < currentDay || day > lastBookableDay(currentDay)) return [];
@@ -39,18 +43,26 @@ async function available(day, store) {
     (day > currentDay || time > currentTime) && !occupied.has(time));
 }
 function clean(value, max) { return typeof value === 'string' ? value.trim().replace(/\s+/g, ' ').slice(0, max) : ''; }
-async function reserve(body, store) {
+export function bookingDetails(body) {
   const { day, time } = body;
   const name = clean(body.name, 90);
   const phone = clean(body.phone, 30);
   const service = clean(body.service, 80);
   const selected = services.find(item => item.name === service);
-  if (!name || !/^\+?[\d() .-]+$/.test(phone) || !/^\d{10,13}$/.test(phone.replace(/\D/g, '')) || !selected) {
+  const digits = phone.replace(/\D/g, '');
+  if (!name || !/^\+?[\d() .-]+$/.test(phone) || !/^(55)?[1-9]\d{9,10}$/.test(digits) || !selected) {
     fail(400, 'Confira o nome, o telefone e o serviço.');
   }
+  return { day, time, name, phone: digits.length <= 11 ? '55' + digits : digits, service, price: selected.price };
+}
+async function reserve(body, store) {
+  const booking = bookingDetails(body);
+  const { day, time } = booking;
   if (!(await available(day, store)).includes(time)) fail(409, 'Este horário não está disponível. Escolha outro.');
-  if (!(await store.reserve({ day, time, name, phone, service }))) fail(409, 'Este horário não está disponível. Escolha outro.');
-  return { day, time, name, service, price: selected.price };
+  // TODO: validar com o barbeiro o prazo para expirar agendamentos pendentes.
+  const code = await store.reserve(booking);
+  if (!code) fail(409, 'Este horário não está disponível. Escolha outro.');
+  return { day, time, name: booking.name, service: booking.service, price: booking.price, code };
 }
 
 export async function agenda(request, action, store) {
@@ -76,7 +88,7 @@ export async function agenda(request, action, store) {
     }
     fail(404, 'Página não encontrada.');
   } catch (error) {
-    if (!error.status) console.error(error);
+    if (!error.status) console.error('Falha na agenda:', error.code || error.name);
     return json({ error: error.status ? error.message : 'Ocorreu um erro. Tente novamente.' }, error.status || 500);
   }
 }
