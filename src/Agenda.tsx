@@ -3,6 +3,7 @@ import { AgendaError, book, errorMessage, getSlots, money, useInfo, type Receipt
 import { InstagramButton, WhatsAppButton } from './SocialLinks';
 
 const dateLabel = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'UTC' });
+const shopMap = 'https://www.google.com/maps/search/?api=1&query=TFBarber+Truck+Recife+Rua+Belmiro+Correia+42';
 
 function Confirmation({ receipt }: { receipt: Receipt }) {
   const heading = useRef<HTMLHeadingElement>(null);
@@ -163,7 +164,12 @@ export function Agenda() {
           <dl className="shop-details">
             <div>
               <dt>Onde estamos</dt>
-              <dd>Terraço Rosarinho<br />Rua Belmiro Correia, 42</dd>
+              <dd>
+                Terraço Rosarinho<br />
+                <a className="underline" href={shopMap} target="_blank" rel="noopener noreferrer">
+                  Rua Belmiro Correia, 42 <span aria-hidden="true">↗</span>
+                </a>
+              </dd>
             </div>
             <div><dt>Expediente</dt><dd>Seg–sex, 10h–19h<br />Sáb, 9h–16h</dd></div>
           </dl>
@@ -177,7 +183,7 @@ export function Agenda() {
       <footer className="wrap footer">
         <span>TF Barber Truck</span>
         <div className="footer-actions">
-          <a href="https://www.google.com/maps/search/?api=1&amp;query=TF+Barber+Truck+Terra%C3%A7o+Rosarinho+Recife" target="_blank" rel="noopener noreferrer">Como chegar <span aria-hidden="true">↗</span></a>
+          <a href={shopMap} target="_blank" rel="noopener noreferrer">Como chegar <span aria-hidden="true">↗</span></a>
           <InstagramButton />
         </div>
       </footer>
