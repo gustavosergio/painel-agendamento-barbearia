@@ -40,7 +40,9 @@ const assets = {
   '/teste': ['teste.html', 'text/html'],
   '/teste/': ['teste.html', 'text/html'],
   '/corte-na-tf.png': ['corte-na-tf.png', 'image/png'],
-  '/hero-barbearia.jpg': ['hero-barbearia.jpg', 'image/jpeg'],
+  '/videos/hero-poster.jpg': ['videos/hero-poster.jpg', 'image/jpeg'],
+  '/videos/hero.mp4': ['videos/hero.mp4', 'video/mp4'],
+  '/videos/hero.webm': ['videos/hero.webm', 'video/webm'],
   '/logo-tf.png': ['logo-tf.png', 'image/png']
 };
 const builtTypes = { css: 'text/css', js: 'text/javascript', woff: 'font/woff', woff2: 'font/woff2' };

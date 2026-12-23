@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useInfo, money, type Service } from './agenda-api';
 import { InstagramButton, WhatsAppButton } from './SocialLinks';
 import { GoogleReviews } from './GoogleReviews';
+import { HeroVideo } from './HeroVideo';
 import '@fontsource/barlow-condensed/latin-700.css';
 import './landing.css';
 
@@ -118,15 +119,9 @@ export function Landing() {
       </header>
       <main>
         <section className="landing-hero">
-          <img
-            className="hero-photo absolute inset-y-0 right-0 h-full object-cover"
-            src="/hero-barbearia.jpg"
-            alt="Imagem ilustrativa de um barbeiro finalizando um corte degradê"
-            fetchPriority="high"
-          />
           <div className="hero-content wrap">
             <div className="hero-copy">
-              <p className="location">TF BARBER TRUCK · RECIFE</p>
+              <p className="location">TF BARBER TRUCK · TERRAÇO ROSARINHO</p>
               <h1>
                 Homem moderno<br />
                 é o homem<br />
@@ -142,6 +137,7 @@ export function Landing() {
                 </a>
               </div>
             </div>
+            <HeroVideo />
           </div>
         </section>
         <div className="visit-strip">
