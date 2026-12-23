@@ -1,4 +1,5 @@
 import { createRoot } from 'react-dom/client';
+import { AdminLogin } from './AdminLogin';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useInfo } from './agenda-api';
 import { PrivacyFooter, whatsapp } from './PrivacyLinks';
@@ -153,6 +154,10 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
   }
 
   const blocks = [...new Set(inView.filter((row) => row.status === 'blocked').map((row) => row.block_group))];
+  if (access !== 'ready') {
+    return <AdminLogin checking={access === 'checking'} busy={busy} error={error === 'Entre para acessar o painel.' ? undefined : error} onSubmit={submit('login')} />;
+  }
+
   return (
     <main className="wrap grid gap-5 py-8">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -168,27 +173,10 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
           </button>
         )}
       </div>
-      {error && !(access === 'login' && error === 'Entre para acessar o painel.') && (
+      {error && (
         <p role="alert" className="text-[#ffd0b7]">
           {error}
         </p>
-      )}
-      {access === 'checking' && <p>Verificando sessão…</p>}
-      {access === 'login' && (
-        <form className={card + ' max-w-md'} onSubmit={submit('login')}>
-          <h2>Entrar</h2>
-          <label>
-            E-mail
-            <input name="email" type="email" autoComplete="username" required />
-          </label>
-          <label>
-            Senha
-            <input name="password" type="password" autoComplete="current-password" required />
-          </label>
-          <button className={button} disabled={busy}>
-            Entrar no painel
-          </button>
-        </form>
       )}
       {access === 'ready' && (
         <>
@@ -404,9 +392,7 @@ function Admin() {
   return info ? (
     <AdminPanel initialDay={info.today} services={info.services} />
   ) : (
-    <main className="wrap py-8">
-      <p role="status">{error || 'Carregando painel…'}</p>
-    </main>
+    <AdminLogin checking error={error} />
   );
 }
 

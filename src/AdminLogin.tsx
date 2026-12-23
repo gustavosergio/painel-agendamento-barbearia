@@ -1,0 +1,51 @@
+import { useState, type FormEventHandler } from 'react';
+import { PrivacyFooter } from './PrivacyLinks';
+import './admin-login.css';
+
+type Props = {
+  checking: boolean;
+  busy?: boolean;
+  error?: string;
+  onSubmit?: FormEventHandler<HTMLFormElement>;
+};
+
+export function AdminLogin({ checking, busy = false, error, onSubmit }: Props) {
+  const [showPassword, setShowPassword] = useState(false);
+
+  return (
+    <main className="admin-access">
+      <div className="admin-access-wrap">
+        <a className="admin-back" href="/">← Voltar ao site</a>
+        <div className="admin-access-card">
+          <div className="admin-access-photo">
+            <img src="/corte-na-tf.png" alt="Atendimento na TF Barber Truck" width={854} height={566} />
+            <span>Terraço Rosarinho · Recife</span>
+          </div>
+          <section className="admin-access-content" aria-labelledby="admin-login-heading">
+            <img className="admin-access-logo" src="/logo-tf.png" alt="TF Barber Truck" width={64} height={64} />
+            <h1 id="admin-login-heading">Painel da barbearia</h1>
+            <p className="admin-access-intro">Entre para gerenciar seus agendamentos.</p>
+            {error && <p className="admin-access-error" role="alert">{error}</p>}
+            {checking ? (
+              !error && <p className="admin-access-status" role="status">Verificando acesso…</p>
+            ) : (
+              <form className="admin-access-form" onSubmit={onSubmit}>
+                <label htmlFor="admin-email">E-mail</label>
+                <input id="admin-email" name="email" type="email" autoComplete="username" required disabled={busy} />
+                <label htmlFor="admin-password">Senha</label>
+                <div className="admin-password">
+                  <input id="admin-password" name="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" required disabled={busy} />
+                  <button type="button" aria-controls="admin-password" aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'} onClick={() => setShowPassword(value => !value)}>
+                    {showPassword ? 'Ocultar' : 'Mostrar'}
+                  </button>
+                </div>
+                <button className="admin-enter" type="submit" disabled={busy}>{busy ? 'Entrando…' : 'Entrar no painel'}</button>
+              </form>
+            )}
+          </section>
+        </div>
+        <footer className="admin-access-footer"><PrivacyFooter /></footer>
+      </div>
+    </main>
+  );
+}
