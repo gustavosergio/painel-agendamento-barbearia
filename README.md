@@ -8,6 +8,10 @@ Com Node.js 24 ou mais recente, execute `npm ci` e `npm start` na raiz. O comand
 
 O expediente é de segunda a sexta das 10h às 19h e sábado das 9h às 16h, no fuso de Recife. Cada serviço ocupa 30 minutos. O expediente, os serviços e os preços ficam definidos em `agenda.mjs`.
 
+## Commits
+
+Use Conventional Commits no formato `tipo(escopo): resumo`. Em cada clone, execute `git config --local core.hooksPath .githooks` para ativar a validação da mensagem. Consulte [AGENTS.md](AGENTS.md) para os tipos e exemplos.
+
 ## Hospedar
 
 Na Vercel, conecte o Supabase do Marketplace ao projeto em Production. A função usa `POSTGRES_URL` fornecida pela integração ou `DATABASE_URL` se você configurar manualmente a URI do pooler de transações. A tabela de reservas é criada em um esquema privado no primeiro acesso à disponibilidade. Publique com `npx vercel --prod`.
