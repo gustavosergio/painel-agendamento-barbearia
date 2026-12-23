@@ -14,6 +14,15 @@ const dateFormat = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric',
 const timeFormat = new Intl.DateTimeFormat('pt-BR', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const today = () => dateFormat.format(new Date());
 
+function lastBookableDay(currentDay) {
+  const date = new Date(currentDay + 'T12:00:00Z');
+  const year = date.getUTCFullYear();
+  const targetMonth = date.getUTCMonth() + 3;
+  const lastDayOfMonth = new Date(Date.UTC(year, targetMonth + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(year, targetMonth, Math.min(date.getUTCDate(), lastDayOfMonth)))
+    .toISOString().slice(0, 10);
+}
+
 function fail(status, message) { throw Object.assign(new Error(message), { status }); }
 async function available(day, store) {
   if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day)) fail(400, 'Informe uma data válida.');
@@ -21,7 +30,7 @@ async function available(day, store) {
   if (Number.isNaN(+date) || date.toISOString().slice(0, 10) !== day) fail(400, 'Informe uma data válida.');
   const weekday = date.getUTCDay();
   const currentDay = today();
-  if (weekday === 0 || day < currentDay) return [];
+  if (weekday === 0 || day < currentDay || day > lastBookableDay(currentDay)) return [];
   const opening = weekday === 6 ? '09:00' : '10:00';
   const closing = weekday === 6 ? '16:00' : '19:00';
   const occupied = new Set(await store.occupied(day));
@@ -49,7 +58,10 @@ export async function agenda(request, action, store) {
     status, headers: { 'Cache-Control': 'no-store' }
   });
   try {
-    if (request.method === 'GET' && action === 'info') return json({ services, today: today() });
+    if (request.method === 'GET' && action === 'info') {
+      const currentDay = today();
+      return json({ services, today: currentDay, lastDay: lastBookableDay(currentDay) });
+    }
     if (request.method === 'GET' && action === 'slots') {
       return json(await available(new URL(request.url).searchParams.get('day'), store));
     }

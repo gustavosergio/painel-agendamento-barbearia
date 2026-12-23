@@ -1,0 +1,57 @@
+.calendar-field { display: grid; gap: 7px; min-width: 0; font-size: .85rem; font-weight: 700; }
+.calendar-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 13px;
+  border: 1px solid #6f5a3f;
+  border-radius: 8px;
+  background: #1c1915;
+  color: #fff8eb;
+  font-size: 1rem;
+}
+.calendar-trigger:hover, .calendar-trigger[aria-expanded="true"] { border-color: #be945b; }
+.calendar-trigger-icon {
+  position: relative;
+  width: 15px;
+  height: 13px;
+  border: 1.5px solid #efc587;
+  border-top-width: 4px;
+  border-radius: 2px;
+}
+.booking-calendar {
+  min-width: 0;
+  padding: clamp(10px, 3vw, 22px);
+  border: 1px solid #8e6d44;
+  border-radius: 13px;
+  background: #1c1915;
+  color: #fff8eb;
+  box-shadow: 0 8px 22px #39230e26;
+}
+.calendar-heading { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 5px; }
+.calendar-heading p { font-size: clamp(.91rem, 3.2vw, 1.15rem); font-weight: 800; text-align: center; text-transform: capitalize; }
+.calendar-heading button { min-height: 44px; background: #302820; color: #efc587; font-size: 1.35rem; line-height: 1; }
+.calendar-heading button:disabled { background: #26221e; color: #938474; }
+.calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; margin-top: 10px; }
+.calendar-weekday { padding: 6px 0; color: #ddc4a7; text-align: center; font-size: .75rem; font-weight: 750; }
+.calendar-day {
+  min-width: 0;
+  min-height: 46px;
+  padding: 2px;
+  background: #27221d;
+  color: #fff8eb;
+  font-size: .95rem;
+  font-variant-numeric: tabular-nums;
+}
+.calendar-day:hover:not(:disabled):not([aria-pressed="true"]), .calendar-day[aria-current="date"] { border-color: #d9ae76; }
+.calendar-day[aria-pressed="true"] { background: #efc587; border-color: #efc587; color: #20170f; }
+.calendar-day:disabled { background: transparent; color: #a0907f; }
+.booking-calendar :focus-visible { outline: 2px solid #f4cb8f; outline-offset: 1px; }
+.calendar-caption { margin-top: 13px; color: #ddc4a7; font-size: .79rem; }
+@media (max-width: 390px) {
+  .calendar-grid { gap: 2px; }
+  .calendar-day { border-radius: 5px; }
+}

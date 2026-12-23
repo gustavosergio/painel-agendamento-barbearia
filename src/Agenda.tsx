@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AgendaError, book, errorMessage, getSlots, money, useInfo, type Receipt, type Service } from './agenda-api';
 import { InstagramButton, WhatsAppButton } from './SocialLinks';
+import { BookingCalendar } from './BookingCalendar';
 
 const dateLabel = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'UTC' });
 const shopMap = 'https://www.google.com/maps/search/?api=1&query=TFBarber+Truck+Recife+Rua+Belmiro+Correia+42';
@@ -22,7 +23,7 @@ function Confirmation({ receipt }: { receipt: Receipt }) {
   );
 }
 
-function BookingForm({ today, services }: { today: string; services: Service[] }) {
+function BookingForm({ today, lastDay, services }: { today: string; lastDay: string; services: Service[] }) {
   const [day, setDay] = useState(today);
   const [times, setTimes] = useState<string[]>();
   const [selectedTime, setSelectedTime] = useState('');
@@ -63,7 +64,7 @@ function BookingForm({ today, services }: { today: string; services: Service[] }
   }
 
   function changeDay(next: string) {
-    if (next === day || submitting) return;
+    if (next === day || next < today || next > lastDay || submitting) return;
     clearAvailability();
     setDay(next);
   }
@@ -105,9 +106,7 @@ function BookingForm({ today, services }: { today: string; services: Service[] }
             {services.map(({ name, price }) => <option key={name} value={name}>{name} · {money.format(price)}</option>)}
           </select>
         </label>
-        <label>Data
-          <input type="date" name="day" required min={today} value={day} onChange={event => changeDay(event.target.value)} disabled={submitting} />
-        </label>
+        <BookingCalendar day={day} today={today} lastDay={lastDay} disabled={submitting} onChange={changeDay} />
       </div>
       <div>
         <div className="slots-heading flex flex-wrap justify-between gap-x-3 gap-y-1">
@@ -120,7 +119,7 @@ function BookingForm({ today, services }: { today: string; services: Service[] }
           {!times?.length && (
             <p className="caption col-span-full">
               {availabilityError || (!day ? 'Escolha uma data.' : past || closed || times ? emptyMessage : 'Buscando horários…')}
-              {(closed || times?.length === 0) && <button className="next-day" type="button" onClick={nextDay}>Ver próximo dia →</button>}
+              {day < lastDay && (closed || times?.length === 0) && <button className="next-day" type="button" onClick={nextDay}>Ver próximo dia →</button>}
             </p>
           )}
         </div>
@@ -175,7 +174,7 @@ export function Agenda() {
           </dl>
         </section>
         <section className="booking" aria-label="Agendamento">
-          {info ? <BookingForm today={info.today} services={info.services} /> : error
+          {info ? <BookingForm today={info.today} lastDay={info.lastDay} services={info.services} /> : error
             ? <div className="grid gap-5"><h2>Não foi possível abrir a agenda</h2><p role="alert">{error}</p><a href="/agendar">Tentar novamente</a></div>
             : <p role="status">Carregando agenda…</p>}
         </section>

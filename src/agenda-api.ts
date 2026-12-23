@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 export type Service = { name: string; price: number };
-type Info = { services: Service[]; today: string };
+type Info = { services: Service[]; today: string; lastDay: string };
 export type BookingInput = { day: string; time: string; name: string; phone: string; service: string };
 export type Receipt = Omit<BookingInput, 'phone'> & { price: number };
 
