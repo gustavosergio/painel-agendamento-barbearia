@@ -49,6 +49,7 @@ const assets = {
   '/admin': ['admin.html', 'text/html'],
   '/privacidade': ['privacidade.html', 'text/html'],
   '/corte-na-tf.png': ['corte-na-tf.png', 'image/png'],
+  '/admin-barba.jpg': ['admin-barba.jpg', 'image/jpeg'],
   '/videos/hero-poster.jpg': ['videos/hero-poster.jpg', 'image/jpeg'],
   '/videos/hero-v1.mp4': ['videos/hero-v1.mp4', 'video/mp4'],
   '/videos/hero-v1.webm': ['videos/hero-v1.webm', 'video/webm'],

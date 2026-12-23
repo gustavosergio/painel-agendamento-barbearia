@@ -18,8 +18,8 @@ export function AdminLogin({ checking, busy = false, error, onSubmit }: Props) {
         <a className="admin-back" href="/">← Voltar ao site</a>
         <div className="admin-access-card">
           <div className="admin-access-photo">
-            <img src="/corte-na-tf.png" alt="Atendimento na TF Barber Truck" width={854} height={566} />
-            <span>Terraço Rosarinho · Recife</span>
+            <img className="admin-photo-image" src="/admin-barba.jpg" alt="Acabamento de barba com máquina" width={1122} height={1402} />
+            <img className="admin-photo-mark" src="/logo-tf.png" alt="" width={1080} height={1080} />
           </div>
           <section className="admin-access-content" aria-labelledby="admin-login-heading">
             <img className="admin-access-logo" src="/logo-tf.png" alt="TF Barber Truck" width={64} height={64} />
