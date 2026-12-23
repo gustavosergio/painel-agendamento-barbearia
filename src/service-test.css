@@ -1,5 +1,5 @@
+.test-shell, .test-workspace { --test-gold: #efc27c; }
 .test-shell {
-  --test-gold: #efc27c;
   --test-rule: #64503b;
   color: #f8ecdc;
   background: #151311;

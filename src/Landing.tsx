@@ -3,6 +3,7 @@ import { useInfo, money, type Service } from './agenda-api';
 import { InstagramButton, WhatsAppButton } from './SocialLinks';
 import { GoogleReviews } from './GoogleReviews';
 import { HeroVideo } from './HeroVideo';
+import { ServiceSelector } from './ServiceSelector';
 import '@fontsource/barlow-condensed/latin-700.css';
 import './landing.css';
 
@@ -31,7 +32,9 @@ function Reveal({ children }: { children: ReactNode }) {
 
   return (
     <span ref={mask} className="reveal-mask" data-visible={visible}>
-      <span className="reveal-clip"><span className="reveal-text">{children}</span></span>
+      <span className="reveal-clip">
+        <span className="reveal-text">{children}</span>
+      </span>
     </span>
   );
 }
@@ -60,10 +63,7 @@ function PriceList({
                 href={'/agendar?servico=' + encodeURIComponent(name)}
               >
                 {label}
-                <span className="price-amount">
-                  <strong>{money.format(price)}</strong>
-                  <span className="price-book">Agendar <span aria-hidden="true">↗</span></span>
-                </span>
+                <strong className="price-amount">{money.format(price)}</strong>
               </a>
             </li>
           );
@@ -73,22 +73,31 @@ function PriceList({
   );
 }
 
-function Prices() {
+function Services() {
   const { info, error } = useInfo();
   const isMaintenance = (service: Service) => service.name.startsWith('Manutenção de ');
   return (
-    <div id="prices" className="grid gap-[18px] sm:grid-cols-2" aria-live="polite">
-      {info ? (
-        <>
-          <PriceList
-            title="Corte e barba"
-            services={info.services.filter((service) => !isMaintenance(service))}
-          />
-          <PriceList title="Manutenção" services={info.services.filter(isMaintenance)} maintenance />
-        </>
-      ) : (
-        <p>{error ? 'Os preços estão indisponíveis no momento.' : 'Carregando preços…'}</p>
-      )}
+    <div className="services-columns">
+      <div className="min-w-0">
+        <p className="services-hint">Clique no serviço para agendar.</p>
+        <div id="prices" className="grid gap-3" aria-live="polite">
+          {info ? (
+            <>
+              <PriceList
+                title="Corte e barba"
+                services={info.services.filter((service) => !isMaintenance(service))}
+              />
+              <PriceList title="Manutenção" services={info.services.filter(isMaintenance)} maintenance />
+            </>
+          ) : (
+            <p>{error ? 'Os preços estão indisponíveis no momento.' : 'Carregando preços…'}</p>
+          )}
+        </div>
+      </div>
+      <div className="services-selector min-w-0">
+        <p className="services-hint">Monte seu atendimento no rosto.</p>
+        <ServiceSelector services={info?.services} error={error} />
+      </div>
     </div>
   );
 }
@@ -123,8 +132,10 @@ export function Landing() {
             <div className="hero-copy">
               <p className="location">TF BARBER TRUCK · TERRAÇO ROSARINHO</p>
               <h1>
-                Homem moderno<br />
-                é o homem<br />
+                Homem moderno
+                <br />
+                é o homem
+                <br />
                 <em>que se cuida</em>
               </h1>
               <p className="hero-text">Estilo e elegância em cada corte!</p>
@@ -157,7 +168,7 @@ export function Landing() {
                 <Reveal>Serviços e preços</Reveal>
               </h2>
             </div>
-            <Prices />
+            <Services />
           </div>
         </section>
         <GoogleReviews />
@@ -205,7 +216,9 @@ export function Landing() {
         <span>TF Barber Truck · Recife, PE</span>
         <div className="footer-actions">
           <InstagramButton />
-          <a className="action" href="/agendar">Agendar horário <span aria-hidden="true">↗</span></a>
+          <a className="action" href="/agendar">
+            Agendar horário <span aria-hidden="true">↗</span>
+          </a>
         </div>
       </footer>
       <WhatsAppButton />
