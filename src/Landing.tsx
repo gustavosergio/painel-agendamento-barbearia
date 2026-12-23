@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useInfo, money, type Service } from './agenda-api';
 import { InstagramButton, WhatsAppButton } from './SocialLinks';
+import { GoogleReviews } from './GoogleReviews';
 import '@fontsource/barlow-condensed/latin-700.css';
 import './landing.css';
 
@@ -163,6 +164,7 @@ export function Landing() {
             <Prices />
           </div>
         </section>
+        <GoogleReviews />
         <section id="local" className="visit-section">
           <div className="wrap visit">
             <div>
