@@ -78,7 +78,7 @@ function Services() {
   const isMaintenance = (service: Service) => service.name.startsWith('Manutenção de ');
   return (
     <div className="services-columns">
-      <div className="min-w-0">
+      <div className="services-list min-w-0">
         <p className="services-hint">Clique no serviço para agendar.</p>
         <div id="prices" className="grid gap-3" aria-live="polite">
           {info ? (

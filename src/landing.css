@@ -136,12 +136,48 @@
 .visit-strip-inner a:hover { text-decoration: underline; }
 .visit-strip-inner span { color: var(--landing-gold); }
 .service-section { background: var(--landing-dark); color: #f8efe4; padding-block: clamp(44px, 6.7vw, 84px); }
-.services-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: clamp(16px, 3vw, 34px); }
+.services-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 3vw, 34px); }
+.services-list, .services-selector { display: grid; grid-template-rows: auto 1fr; }
 .services-hint { margin-bottom: 12px; color: #ddc8b3; font-size: .9rem; font-weight: 650; }
 .services-selector .test-workspace { grid-template-columns: minmax(0, 1fr); gap: 0; }
-.services-selector .face-canvas { max-width: 322px; }
+.services-selector .face-canvas { max-width: 430px; }
+.services-selector :is(.face-target-hair, .face-target-brow, .face-target-mustache, .face-target-beard) .face-target-label {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 7px 0;
+  border: 0;
+  background: transparent;
+  color: #ecdac7;
+  font-size: clamp(.65rem, 1.8vw, .82rem);
+}
+.services-selector :is(.face-target-hair, .face-target-mustache) .face-target-label { right: calc(100% + 6px); }
+.services-selector :is(.face-target-brow, .face-target-beard) .face-target-label { left: calc(100% + 6px); }
+.services-selector :is(.face-target-hair, .face-target-brow, .face-target-mustache, .face-target-beard) .face-target-label::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.services-selector :is(.face-target-hair, .face-target-mustache) .face-target-label::after { left: calc(100% + 3px); }
+.services-selector :is(.face-target-brow, .face-target-beard) .face-target-label::after { right: calc(100% + 3px); }
+.services-selector :is(.face-target-hair, .face-target-brow, .face-target-mustache, .face-target-beard)[aria-pressed="true"] .face-target-label {
+  background: transparent;
+  color: #efc587;
+}
 .services-selector .test-summary { padding: clamp(16px, 2.5vw, 24px); gap: 12px; }
 .services-selector .test-summary h2 { font-size: 1.8rem; }
+@media (min-width: 761px) {
+  .services-list #prices { grid-template-rows: minmax(min-content, 5fr) minmax(min-content, 3fr); }
+  .services-list .price-group { display: grid; grid-template-rows: auto 1fr; }
+  .services-list .price-group ul { display: grid; grid-auto-rows: minmax(min-content, 1fr); }
+  .services-list .price-group li { display: grid; }
+}
 @media (max-width: 760px) {
   .services-columns { grid-template-columns: minmax(0, 1fr); gap: 25px; }
 }
