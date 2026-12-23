@@ -127,12 +127,11 @@ export function Landing() {
             <div className="hero-copy">
               <p className="location">TF BARBER TRUCK · RECIFE</p>
               <h1>
-                Barbearia no<br />
-                <em>Rosarinho.</em>
+                Homem moderno<br />
+                é o homem<br />
+                <em>que se cuida</em>
               </h1>
-              <p className="hero-text">
-                Encontre a TF Barber Truck no Terraço Rosarinho. Escolha seu serviço e reserve online.
-              </p>
+              <p className="hero-text">Estilo e elegância em cada corte!</p>
               <div className="hero-actions mt-6 flex flex-wrap items-center gap-x-6 gap-y-3.5">
                 <a className="action" href="/agendar">
                   Agendar horário <span aria-hidden="true">↗</span>

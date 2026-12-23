@@ -55,10 +55,10 @@
 .hero-copy h1 {
   margin: 13px 0 20px;
   font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
-  font-size: clamp(5rem, 8.6vw, 8.25rem);
+  font-size: clamp(3.75rem, 6.9vw, 6.5rem);
   font-weight: 700;
   letter-spacing: -.025em;
-  line-height: .84;
+  line-height: .9;
   color: #faf1e6;
 }
 .hero-copy h1 em { display: inline; color: var(--landing-gold); }
@@ -134,7 +134,7 @@
   .hero-photo { height: 100%; object-position: 71% 30%; }
   .landing-hero::after { background: linear-gradient(180deg, #100e0c00 8%, #100e0c22 29%, #100e0cd9 57%, #100e0c 86%); }
   .hero-content { align-items: end; min-height: clamp(530px, 150vw, 670px); padding-block: 220px 33px; }
-  .hero-copy h1 { font-size: clamp(3.4rem, 13.2vw, 6.2rem); margin-block: 10px 15px; }
+  .hero-copy h1 { font-size: clamp(2.65rem, 11.5vw, 4.6rem); margin-block: 10px 15px; }
   .hero-actions { gap: 10px 17px; }
   .hero-secondary { font-size: .78rem; }
   .visit { grid-template-columns: 1fr; }
