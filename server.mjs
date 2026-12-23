@@ -64,7 +64,7 @@ http.createServer(async (req, res) => {
   const path = url.pathname;
   const bundle = /^\/assets\/[\w-]+\.(css|js|woff2?)$/.exec(path);
   const asset = Object.hasOwn(assets, path) ? assets[path] : bundle && [path.slice(1), builtTypes[bundle[1]]];
-  if (req.method === 'GET' && asset) {
+  if (['GET', 'HEAD'].includes(req.method) && asset) {
     const [file, type] = asset;
     const source = new URL('./dist/' + file, import.meta.url);
     if (existsSync(source)) {
@@ -72,7 +72,14 @@ http.createServer(async (req, res) => {
         res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
       }
       res.writeHead(200, { 'Content-Type': type.startsWith('text/') ? type + '; charset=utf-8' : type });
-      return res.end(readFileSync(source));
+      return res.end(req.method === 'HEAD' ? undefined : readFileSync(source));
+    }
+  }
+  if (!path.startsWith('/api/') && ['GET', 'HEAD'].includes(req.method)) {
+    const notFound = new URL('./dist/404.html', import.meta.url);
+    if (existsSync(notFound)) {
+      res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+      return res.end(req.method === 'HEAD' ? undefined : readFileSync(notFound));
     }
   }
   const request = new Request(url, {

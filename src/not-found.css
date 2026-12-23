@@ -1,0 +1,19 @@
+@import "@fontsource/barlow-condensed/latin-700.css";
+@import "./style.css";
+
+.error-page { background: radial-gradient(ellipse at 50% 23%, #392d21, #161513 65%); }
+.error-card { border-radius: 12px; box-shadow: 0 20px 70px #0007; }
+.error-brand { color: #f5e4cc; font-size: .78rem; letter-spacing: .12em; text-decoration: none; }
+.error-brand img { width: 55px; height: auto; filter: invert(1); mix-blend-mode: screen; }
+.error-code {
+  color: #efc587;
+  font: 700 clamp(6.5rem, 21vw, 11rem)/.88 "Barlow Condensed", "Arial Narrow", sans-serif;
+  margin: 16px 0;
+}
+.error-card h1 { font-size: clamp(1.7rem, 5vw, 3rem); text-transform: none; letter-spacing: -.035em; }
+.error-card h1 + p { margin-top: 16px; margin-inline: auto; }
+.error-action { display: grid; place-items: center; min-height: 48px; border: 1px solid #98764e; border-radius: 5px; padding: 8px 12px; font-weight: 750; }
+.error-primary { background: #efc587; color: #271d12; }
+.error-primary:hover { background: #f7d7a8; }
+.error-secondary { color: #f5e4cc; }
+.error-secondary:hover { background: #2c221a; }
