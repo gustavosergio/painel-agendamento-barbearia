@@ -5,6 +5,10 @@ type Review = { name: string; rating: number; quote: string };
 
 const reviews: Review[] = [
   {
+    name: 'Gustavo Sérgio', rating: 5,
+    quote: 'Corto o cabelo aqui há anos e não troco por outra barbearia. Jonas é muito caprichoso, entende exatamente o corte que eu quero e o atendimento é sempre na hora marcada. ambiente top e preço bom. Recomendo demais!'
+  },
+  {
     name: 'Pedro Manoel', rating: 5,
     quote: 'A melhor barbearia Da Região metropolitana ótimo atendimento tudo maravilhoso tudo do meu agrado posso Garantir Que você não vai se arrepender 👏👏👏👏'
   },
