@@ -130,7 +130,7 @@ export function Landing() {
               <p className="hero-text">Estilo e elegância em cada corte!</p>
               <div className="hero-actions mt-6 flex flex-wrap items-center gap-x-6 gap-y-3.5">
                 <a className="action" href="/agendar">
-                  Agendar horário <span aria-hidden="true">↗</span>
+                  Agendar horário
                 </a>
                 <a className="hero-secondary" href="#servicos">
                   Serviços e preços <span aria-hidden="true">↓</span>
