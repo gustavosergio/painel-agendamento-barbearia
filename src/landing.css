@@ -90,6 +90,31 @@
   background: transparent;
 }
 .hero-film-control:focus-visible { outline: 3px solid #efc85a; outline-offset: -5px; }
+.hero-film-icon {
+  position: absolute;
+  right: 9px;
+  bottom: 9px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #ffffff45;
+  border-radius: 50%;
+  background: #17120ec9;
+  color: #fff6e8;
+}
+.hero-film-icon::before { content: ""; display: block; }
+.hero-film-icon.is-play::before {
+  margin-left: 2px;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 8px solid currentColor;
+}
+.hero-film-icon.is-pause::before {
+  width: 8px;
+  height: 10px;
+  border-inline: 2px solid currentColor;
+}
 .action {
   display: inline-flex;
   align-items: center;

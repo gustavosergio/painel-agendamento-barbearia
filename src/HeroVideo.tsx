@@ -59,7 +59,9 @@ export function HeroVideo({ poster = '/videos/hero-poster.jpg', sources = defaul
           type="button"
           aria-label={playing ? 'Pausar vídeo' : 'Reproduzir vídeo'}
           onClick={togglePlayback}
-        />
+        >
+          <span className={playing ? 'hero-film-icon is-pause' : 'hero-film-icon is-play'} aria-hidden="true" />
+        </button>
       )}
     </figure>
   );
