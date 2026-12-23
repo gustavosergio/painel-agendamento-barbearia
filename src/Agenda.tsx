@@ -170,7 +170,16 @@ export function Agenda() {
                 </a>
               </dd>
             </div>
-            <div><dt>Expediente</dt><dd>Seg–sex, 10h–19h<br />Sáb, 9h–16h</dd></div>
+            <div>
+              <dt>Horário de atendimento</dt>
+              <dd>
+                <ul className="grid gap-2">
+                  <li>Segunda a sexta <strong className="block text-[#efc587]">10h às 19h</strong></li>
+                  <li>Sábado <strong className="block text-[#efc587]">9h às 16h</strong></li>
+                  <li className="text-[#c4b6a5]">Domingo fechado</li>
+                </ul>
+              </dd>
+            </div>
           </dl>
         </section>
         <section className="booking" aria-label="Agendamento">
