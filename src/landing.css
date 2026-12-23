@@ -84,16 +84,12 @@
 .hero-film-video.is-ready { opacity: 1; }
 .hero-film-control {
   position: absolute;
-  right: 8px;
-  bottom: 8px;
-  min-height: 44px;
-  padding: 6px 10px;
-  background: #17120ee8;
-  color: #f8ebd8;
-  border: 1px solid #a18360;
-  border-radius: 4px;
-  font-size: .75rem;
+  inset: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
 }
+.hero-film-control:focus-visible { outline: 3px solid #efc85a; outline-offset: -5px; }
 .action {
   display: inline-flex;
   align-items: center;

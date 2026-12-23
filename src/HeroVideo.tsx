@@ -54,9 +54,12 @@ export function HeroVideo({ poster = '/videos/hero-poster.jpg', sources = defaul
         </video>
       )}
       {!reduced && hasFrame && (
-        <button className="hero-film-control" type="button" onClick={togglePlayback}>
-          {playing ? 'Pausar vídeo' : 'Reproduzir vídeo'}
-        </button>
+        <button
+          className="hero-film-control"
+          type="button"
+          aria-label={playing ? 'Pausar vídeo' : 'Reproduzir vídeo'}
+          onClick={togglePlayback}
+        />
       )}
     </figure>
   );
