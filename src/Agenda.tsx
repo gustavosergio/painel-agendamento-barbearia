@@ -161,7 +161,10 @@ export function Agenda() {
             </div>
           </div>
           <dl className="shop-details">
-            <div><dt>Onde estamos</dt><dd>Terraço Rosarinho</dd></div>
+            <div>
+              <dt>Onde estamos</dt>
+              <dd>Terraço Rosarinho<br />Rua Belmiro Correia, 42</dd>
+            </div>
             <div><dt>Expediente</dt><dd>Seg–sex, 10h–19h<br />Sáb, 9h–16h</dd></div>
           </dl>
         </section>
