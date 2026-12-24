@@ -142,3 +142,22 @@
   opacity: .5;
   cursor: default;
 }
+
+.admin-photo-picker {
+  position: relative;
+  justify-self: start;
+  padding: .5rem .75rem;
+  border: 1px solid #9e8053;
+  border-radius: .5rem;
+  cursor: pointer;
+}
+
+.admin-photo-picker:focus-within {
+  outline: 2px solid #efc587;
+  outline-offset: 3px;
+}
+
+.admin-photo-picker:has(input:disabled) {
+  opacity: .55;
+  cursor: wait;
+}

@@ -467,11 +467,14 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
           ) : <>
             <span className="admin-avatar admin-avatar-large">{photo}</span>
             <ProfileCamera onPhoto={setDraftPhoto} />
-            <label>Escolher foto<input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy}
-              onChange={(event) => {
-                const file = event.currentTarget.files?.[0];
-                if (file) setDraftPhoto(file);
-              }} /></label>
+            <label className="admin-photo-picker">
+              <input className="sr-only" type="file" accept="image/jpeg,image/png,image/webp" disabled={busy}
+                onChange={(event) => {
+                  const file = event.currentTarget.files?.[0];
+                  if (file) setDraftPhoto(file);
+                }} />
+              <span>Selecionar foto</span>
+            </label>
             {avatar && <button className={button + ' justify-self-start'} type="button" disabled={busy}
               onClick={() => void send({ action: 'avatar', avatar: null })}>Remover foto</button>}
           </>}
