@@ -28,9 +28,9 @@ export function openDate(start: string, min: string, max: string, closedDates: s
   }
 }
 
-type Props = { day: string; today: string; lastDay: string; closedDates: string[]; disabled: boolean; onChange: (date: string) => void; reference?: boolean };
+type Props = { day: string; today: string; lastDay: string; closedDates: string[]; disabled: boolean; onChange: (date: string) => void; reference?: boolean; label?: string };
 
-export function BookingCalendar({ day, today, lastDay, closedDates, disabled, onChange, reference = false }: Props) {
+export function BookingCalendar({ day, today, lastDay, closedDates, disabled, onChange, reference = false, label = reference ? 'Data de referência' : 'Data' }: Props) {
   const id = useId();
   const minDay = reference ? '0001-01-01' : today;
   const maxDay = reference ? '9999-12-31' : lastDay;
@@ -92,7 +92,7 @@ export function BookingCalendar({ day, today, lastDay, closedDates, disabled, on
   return (
     <>
       <div className="calendar-field">
-        <span id={id + "-label"}>{reference ? "Data de referência" : "Data"}</span>
+        <span id={id + "-label"}>{label}</span>
         <button
           ref={trigger} type="button" className="calendar-trigger"
           aria-labelledby={id + "-label " + id + "-value"}

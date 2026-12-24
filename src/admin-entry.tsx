@@ -80,6 +80,16 @@ async function api<T>(query = '', data?: Record<string, unknown>, signal?: Abort
 
 type ScheduleWindow = { today: string; lastDay: string; closedDates: string[] };
 
+function BlockDateField({ date, schedule, busy }: { date: string; schedule: ScheduleWindow; busy: boolean }) {
+  const [day, setDay] = useState(date);
+  return (
+    <>
+      <BookingCalendar {...schedule} day={day} disabled={busy} onChange={setDay} label="Data do bloqueio" reference />
+      <input type="hidden" name="day" value={day} />
+    </>
+  );
+}
+
 function AdminScheduleFields({ window, date, service, busy, label, buttonClass }: {
   window: ScheduleWindow;
   date: string;
@@ -447,10 +457,7 @@ function AdminPanel({ initialDay, services, schedule }: { initialDay: string; se
         {section === 'block' && <>
             <form className={card} onSubmit={submit('block')}>
 
-              <label>
-                Data do bloqueio
-                <input name="day" type="date" defaultValue={day} key={day} required />
-              </label>
+              <BlockDateField key={day + ':' + revision} date={day} schedule={schedule} busy={busy} />
               <label>
                 Motivo
                 <input name="reason" maxLength={90} placeholder="Folga, feriado ou almoço" />
