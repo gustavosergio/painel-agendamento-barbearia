@@ -114,7 +114,8 @@
   font-size: .78rem;
 }
 
-.admin-status[data-status="completed"], .admin-feedback { background: #28372a; color: #d4f0d5; }
+.admin-feedback { background: #28372a; color: #d4f0d5; }
+.admin-status[data-status="completed"] { background: #203650; color: #b8dbff; }
 .admin-status[data-status="cancelled"] { background: #4c2226; color: #ffb9bf; }
 .admin-status[data-status="no_show"] { background: #503018; color: #ffbd85; }
 .admin-status[data-status="confirmed"] { background: #1d422e; color: #a6f1bf; }
