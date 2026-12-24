@@ -87,6 +87,7 @@ const bookingConfirmations = {
   confirmed: { title: 'Confirmar reserva?', message: 'O agendamento ficará confirmado.', action: 'Confirmar reserva' },
   cancelled: { title: 'Desmarcar agendamento?', message: 'O horário será liberado na agenda.', action: 'Desmarcar agendamento' },
   no_show: { title: 'Marcar falta?', message: 'Este atendimento será registrado como falta.', action: 'Marcar falta' },
+  completed: { title: 'Concluir atendimento?', message: 'Ao confirmar, o valor será lançado no financeiro.', action: 'Concluir e registrar valor' },
 };
 type BookingConfirmation = { row: Row; status: keyof typeof bookingConfirmations };
 
@@ -111,18 +112,57 @@ function BookingConfirmationDialog({ request, onDismiss, onConfirm }: {
         <div id="admin-confirm-details">
           <p>{message}</p>
           <p className="admin-confirm-booking"><strong>{row.name}</strong><br />
-            {row.service} · {format(row.day)} às {row.time}
+            {row.service}{row.eyebrow_price_cents ? ' + Sobrancelha' : ''} · {format(row.day)} às {row.time}
+            {status === 'completed' && row.price_cents != null && <><br />{money(row.price_cents)}</>}
           </p>
         </div>
         <div className="admin-confirm-actions">
           <button type="button" className={button} onClick={() => dialog.current?.close()}>Voltar</button>
-          <button type="button" className="admin-booking-action" data-action={status} onClick={() => {
+          <button type="button" className={status === 'completed' ? 'admin-primary' : 'admin-booking-action'} data-action={status} onClick={() => {
             dialog.current?.close();
             onConfirm();
           }}>{action}</button>
         </div>
       </div>
     </dialog>
+  );
+}
+
+const financeColors = ['#efc587', '#80c9a5', '#82b9f4', '#e6a3ba', '#b8a4ec', '#ef9d69', '#d5d88d', '#78c8ca'];
+const percentage = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDigits: 1 });
+
+function FinanceBreakdown({ entries, total }: {
+  entries: Map<string, { count: number; cents: number }>;
+  total: number;
+}) {
+  let offset = 0;
+  const slices = [...entries].sort((a, b) => b[1].cents - a[1].cents).map(([service, entry], index) => {
+    const share = total > 0 ? entry.cents / total : 0;
+    const start = offset;
+    offset += share * 100;
+    return { service, ...entry, share, start, end: offset, color: financeColors[index % financeColors.length] };
+  });
+  const gradient = slices.filter(slice => slice.share > 0)
+    .map(slice => `${slice.color} ${slice.start}% ${slice.end}%`).join(', ');
+
+  return (
+    <section className="admin-card" aria-labelledby="finance-breakdown">
+      <h2 className="admin-subheading" id="finance-breakdown">Receita por serviço</h2>
+      <div className="admin-finance-breakdown">
+        {gradient && <div className="admin-finance-chart" aria-hidden="true" style={{ background: `conic-gradient(${gradient})` }}>
+          <div><span>Total do período</span><strong>{money(total)}</strong></div>
+        </div>}
+        <ul className="admin-finance-legend">
+          {slices.map(({ service, color, share, count, cents }) => (
+            <li key={service}>
+              <span className="admin-finance-swatch" style={{ background: color }} aria-hidden="true" />
+              <div><strong>{service}</strong><p>{count} {count === 1 ? 'atendimento' : 'atendimentos'}</p></div>
+              <div><strong>{money(cents)}</strong><p>{percentage.format(share)}</p></div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }
 
@@ -468,7 +508,7 @@ function AdminPanel({ initialDay, services, schedule }: { initialDay: string; se
                         data-action={status}
                         disabled={busy}
                         onClick={() => {
-                          if (status === 'confirmed' || status === 'cancelled' || status === 'no_show') {
+                          if (status === 'confirmed' || status === 'cancelled' || status === 'no_show' || status === 'completed') {
                             setConfirmation({ row, status });
                           } else {
                             void send({ action: 'status', id: row.id, status });
@@ -573,15 +613,7 @@ function AdminPanel({ initialDay, services, schedule }: { initialDay: string; se
         </>}
         {section === 'finance' && (loading ? <p role="status">Carregando financeiro…</p> : <section className="grid gap-3" aria-label="Recebimentos">
           <div className="admin-finance-total"><p>Total registrado</p><strong>{money(total)}</strong><span>{recorded.length} {recorded.length === 1 ? 'atendimento com valor registrado' : 'atendimentos com valor registrado'}</span></div>
-          {byService.size > 0 && <>
-            <h2 className="admin-subheading">Totais por serviço</h2>
-            {[...byService].map(([service, entry]) => (
-              <div key={service} className="admin-receipt">
-                <div><strong>{service}</strong><p>{entry.count} {entry.count === 1 ? 'atendimento' : 'atendimentos'}</p></div>
-                <strong>{money(entry.cents)}</strong>
-              </div>
-            ))}
-          </>}
+          {byService.size > 0 && <FinanceBreakdown entries={byService} total={total} />}
           <h2 className="admin-subheading">Recebimentos por atendimento</h2>
           {recorded.length === 0 && <p className={card}>Nenhum recebimento registrado neste período.</p>}
           {recorded.map((row) => <article key={row.id} className="admin-receipt"><div><strong>{row.service}{row.eyebrow_price_cents ? ' + Sobrancelha' : ''}</strong><p>{row.name} · {format(row.day)} · {row.time}</p></div><strong>{money(row.received_cents ?? 0)}</strong></article>)}
