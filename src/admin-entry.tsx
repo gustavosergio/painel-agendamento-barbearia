@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import { AdminLogin } from './AdminLogin';
+import { ProfileCamera } from './ProfileCamera';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useInfo } from './agenda-api';
 import { PrivacyFooter, whatsapp } from './PrivacyLinks';
@@ -94,6 +95,7 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
   const [access, setAccess] = useState<'checking' | 'login' | 'ready'>('checking');
   const [section, setSection] = useState<Section>('agenda');
   const [avatar, setAvatar] = useState<string | null>(null);
+  const [cameraPhoto, setCameraPhoto] = useState<string | null>(null);
   const [username, setUsername] = useState('');
   const [feedback, setFeedback] = useState('');
   const [loadedRange, setLoadedRange] = useState('');
@@ -114,6 +116,7 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
       setAccess('login');
       setRows([]);
       setAvatar(null);
+      setCameraPhoto(null);
       setUsername('');
       setLoadedRange('');
       latest.current = undefined;
@@ -171,6 +174,7 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
       else if (data.action === 'logout') {
         setRows([]);
         setAvatar(null);
+        setCameraPhoto(null);
         setUsername('');
         setLoadedRange('');
         setAccess('login');
@@ -229,7 +233,7 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
         <nav aria-label="Seções do painel">
           {(Object.keys(sections) as Section[]).map((key) => (
             <button key={key} type="button" aria-current={section === key ? 'page' : undefined}
-              onClick={() => { setSection(key); setFeedback(''); setEditing(undefined); }}>{sections[key]}</button>
+              onClick={() => { setSection(key); setFeedback(''); setEditing(undefined); if (key !== 'profile') setCameraPhoto(null); }}>{sections[key]}</button>
           ))}
         </nav>
         <div className="admin-sidebar-links"><a href="/">Voltar ao site</a><button disabled={busy} onClick={() => void send({ action: 'logout' })}>Sair</button></div>
@@ -464,6 +468,19 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
         {section === 'profile' && <section className={card}>
           <h2 className="admin-subheading">Foto de perfil</h2>
           <span className="admin-avatar admin-avatar-large">{photo}</span>
+          <ProfileCamera onPhoto={setCameraPhoto} />
+          {cameraPhoto && <div className="grid gap-2">
+            <p role="status">Foto capturada. Salve para usá-la no perfil.</p>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="admin-primary" disabled={busy} onClick={async () => {
+                if (await send({ action: 'avatar', avatar: cameraPhoto })) {
+                  setCameraPhoto(null);
+                  setFeedback('Foto de perfil salva.');
+                }
+              }}>Salvar foto da câmera</button>
+              <button type="button" className={button} onClick={() => setCameraPhoto(null)}>Descartar foto</button>
+            </div>
+          </div>}
           <form className="grid gap-3" onSubmit={async (event) => {
             event.preventDefault();
             const form = event.currentTarget;
@@ -473,6 +490,7 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
               const avatar = await prepareAvatar(file);
               if (await send({ action: 'avatar', avatar })) {
                 form.reset();
+                setCameraPhoto(null);
                 setFeedback('Foto de perfil salva.');
               }
             } catch (reason) { report(reason); }
