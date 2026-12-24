@@ -5,6 +5,7 @@ const dayLabel = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'full', timeZone:
 const shortDate = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeZone: 'UTC' });
 const monthLabel = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 const weekdays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+const noHolidays: string[] = [];
 const keyOffsets = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
 
 function fromISO(day: string) { return new Date(day + 'T12:00:00Z'); }
@@ -34,6 +35,7 @@ export function BookingCalendar({ day, today, lastDay, closedDates, disabled, on
   const id = useId();
   const minDay = reference ? '0001-01-01' : today;
   const maxDay = reference ? '9999-12-31' : lastDay;
+  const unavailableDates = reference ? noHolidays : closedDates;
   const [open, setOpen] = useState(false);
   const [focusedDay, setFocusedDay] = useState(day);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -60,7 +62,7 @@ export function BookingCalendar({ day, today, lastDay, closedDates, disabled, on
     if (open) setOpen(false);
     else {
       moveFocus.current = true;
-      setFocusedDay(day);
+      setFocusedDay(openDate(day, minDay, maxDay, unavailableDates) ?? day);
       setOpen(true);
     }
   }
@@ -72,7 +74,7 @@ export function BookingCalendar({ day, today, lastDay, closedDates, disabled, on
 
   function navigateMonth(offset: number) {
     const destination = monthDate(year, month + offset, 1);
-    const next = reference ? clamp(toISO(destination)) : openDate(clamp(toISO(destination)), minDay, maxDay, closedDates);
+    const next = openDate(clamp(toISO(destination)), minDay, maxDay, unavailableDates);
     if (next) setFocusedDay(next);
   }
 
@@ -83,7 +85,7 @@ export function BookingCalendar({ day, today, lastDay, closedDates, disabled, on
     if (offset === undefined) return;
     event.preventDefault();
     date.setUTCDate(date.getUTCDate() + offset);
-    const next = reference ? clamp(toISO(date)) : openDate(toISO(date), minDay, maxDay, closedDates, offset < 0 ? -1 : 1);
+    const next = openDate(toISO(date), minDay, maxDay, unavailableDates, offset < 0 ? -1 : 1);
     if (!next || next === focusedDay) return;
     moveFocus.current = true;
     setFocusedDay(next);
@@ -126,7 +128,7 @@ export function BookingCalendar({ day, today, lastDay, closedDates, disabled, on
                   key={value} className="calendar-day" type="button"
                   ref={focusedDay === value ? markedDay : undefined}
                   tabIndex={focusedDay === value ? 0 : -1}
-                  disabled={value < minDay || value > maxDay || (!reference && isClosedDate(value, closedDates)) || disabled}
+                  disabled={value < minDay || value > maxDay || isClosedDate(value, unavailableDates) || disabled}
                   aria-label={dayLabel.format(fromISO(value))}
                   aria-pressed={value === day} aria-current={value === today ? 'date' : undefined}
                   onKeyDown={event => navigateDay(event, value)}

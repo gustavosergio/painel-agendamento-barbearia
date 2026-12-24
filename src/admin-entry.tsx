@@ -81,7 +81,7 @@ async function api<T>(query = '', data?: Record<string, unknown>, signal?: Abort
 type ScheduleWindow = { today: string; lastDay: string; closedDates: string[] };
 
 function BlockDateField({ date, schedule, busy }: { date: string; schedule: ScheduleWindow; busy: boolean }) {
-  const [day, setDay] = useState(date);
+  const [day, setDay] = useState(() => openDate(date, date, '9999-12-31', []) ?? date);
   return (
     <>
       <BookingCalendar {...schedule} day={day} disabled={busy} onChange={setDay} label="Data do bloqueio" reference />
