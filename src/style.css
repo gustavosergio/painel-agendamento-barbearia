@@ -116,6 +116,7 @@ input, select {
   font-size: 1rem;
 }
 select { text-overflow: ellipsis; }
+.phone-input { font-variant-numeric: tabular-nums; }
 button {
   min-height: 45px;
   border: 1px solid transparent;

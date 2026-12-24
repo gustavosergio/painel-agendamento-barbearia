@@ -3,6 +3,7 @@ import { AgendaError, book, errorMessage, getSlots, money, useInfo, type Receipt
 import { InstagramButton, WhatsAppButton } from './SocialLinks';
 import { BookingCalendar } from './BookingCalendar';
 import { PrivacyFooter, whatsapp } from './PrivacyLinks';
+import { isCompletePhone, PhoneInput } from './PhoneInput';
 
 const dateLabel = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'UTC' });
 const shopMap = 'https://www.google.com/maps/search/?api=1&query=TFBarber+Truck+Recife+Rua+Belmiro+Correia+42';
@@ -45,8 +46,7 @@ function BookingForm({ today, lastDay, services }: { today: string; lastDay: str
   const date = new Date(day + 'T12:00:00Z');
   const past = !!day && day < today;
   const closed = date.getUTCDay() === 0;
-  const canSubmit = !!selectedTime && !!name.trim() && /^\+?[\d() .-]+$/.test(phone.trim()) &&
-    /^\d{10,13}$/.test(phone.replace(/\D/g, '')) && price !== undefined && !submitting;
+  const canSubmit = !!selectedTime && !!name.trim() && isCompletePhone(phone) && price !== undefined && !submitting;
   const emptyMessage = past ? 'Escolha a data de hoje ou uma data futura. ' : closed
     ? 'A barbearia fecha aos domingos. ' : day === today ? 'Não há mais horários livres para hoje. '
     : 'Todos os horários desta data estão ocupados. ';
@@ -131,7 +131,7 @@ function BookingForm({ today, lastDay, services }: { today: string; lastDay: str
       </div>
       <div className="grid grid-cols-2 gap-3">
         <label>Nome<input name="name" required maxLength={90} autoComplete="name" value={name} onChange={event => setName(event.target.value)} disabled={submitting} /></label>
-        <label>Telefone<input name="phone" required maxLength={30} type="tel" autoComplete="tel" placeholder="(81) 99999-9999" value={phone} onChange={event => setPhone(event.target.value)} disabled={submitting} /></label>
+        <label>Telefone com DDD<PhoneInput required value={phone} onChange={setPhone} disabled={submitting} /></label>
       </div>
       {selectedTime && price !== undefined && (
         <div className="receipt" aria-live="polite">

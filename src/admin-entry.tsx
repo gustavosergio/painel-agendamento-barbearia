@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client';
 import { AdminLogin } from './AdminLogin';
 import { ProfileCamera } from './ProfileCamera';
 import { ProfilePhotoCrop } from './ProfilePhotoCrop';
+import { PhoneInput } from './PhoneInput';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useInfo } from './agenda-api';
 import { PrivacyFooter, whatsapp } from './PrivacyLinks';
@@ -77,6 +78,7 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
   const [section, setSection] = useState<Section>('agenda');
   const [avatar, setAvatar] = useState<string | null>(null);
   const [draftPhoto, setDraftPhoto] = useState<File | HTMLCanvasElement | null>(null);
+  const [phone, setPhone] = useState('');
   const [username, setUsername] = useState('');
   const [feedback, setFeedback] = useState('');
   const [loadedRange, setLoadedRange] = useState('');
@@ -183,6 +185,7 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
       void send({ ...Object.fromEntries(new FormData(form)), action, ...extra }).then((saved) => {
         if (saved && (action === 'create' || action === 'block')) {
           form.reset();
+          if (action === 'create') setPhone('');
           setFeedback(action === 'create' ? 'Atendimento salvo.' : 'Bloqueio registrado.');
         }
       });
@@ -218,6 +221,7 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
                 setSection(key);
                 setFeedback('');
                 setEditing(undefined);
+                if (key !== 'create') setPhone('');
                 if (key !== 'profile') {
                   setDraftPhoto(null);
                 }
@@ -352,8 +356,8 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
                 <input name="name" required maxLength={90} />
               </label>
               <label>
-                Telefone (opcional)
-                <input name="phone" type="tel" maxLength={30} placeholder="Com DDD" />
+                Telefone com DDD (opcional)
+                <PhoneInput value={phone} onChange={setPhone} />
               </label>
               <label>
                 Serviço
