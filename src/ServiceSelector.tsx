@@ -80,7 +80,7 @@ export function ServiceSelector({
           ) : empty ? (
             <p>Toque no rosto para montar seu atendimento.</p>
           ) : !services ? (
-            <p>Carregando preços…</p>
+            <div className="site-skeleton" aria-label="Preparando preços" />
           ) : !summary.complete ? (
             <p>Um serviço desta seleção está indisponível no catálogo.</p>
           ) : (
@@ -102,10 +102,11 @@ export function ServiceSelector({
                   </li>
                 ))}
               </ul>
-              {summary.browOnSite && <p className="test-note">Sobrancelha paga no local</p>}
+              {summary.browOnSite && <p className="test-note">A reserva online cobre o serviço principal. Combine a sobrancelha com a equipe e pague no local.</p>}
               {summary.multiple && (
                 <p className="test-note">
-                  Para combinar esses serviços no mesmo atendimento, fale com a barbearia pelo <a className="underline"
+                  {/* TODO: confirmar com Jonas se Platinado combinado pode ser reservado online. */}
+                  Platinado com corte ou barba é agendado pelo <a className="underline"
                     href={whatsapp('Olá! Quero agendar ' + summary.items.map(item => item.name).join(' + ') + '.')}
                     target="_blank" rel="noreferrer">WhatsApp</a>.
                 </p>
@@ -118,7 +119,9 @@ export function ServiceSelector({
           </div>
         </div>
         {summary.booking ? (
-          <a className="test-book" href={'/agendar?servico=' + encodeURIComponent(summary.booking)}>
+          <a className="test-book" href={'/agendar?' + new URLSearchParams({
+            servico: summary.booking, ...(summary.browOnSite && { extra: 'sobrancelha' }),
+          })}>
             Agendar <span aria-hidden="true">↗</span>
           </a>
         ) : (

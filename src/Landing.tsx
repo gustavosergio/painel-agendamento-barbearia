@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { useInfo, money, type Service } from './agenda-api';
+import { useInfo, money, serviceDuration, type Service } from './agenda-api';
 import { InstagramButton, WhatsAppButton } from './SocialLinks';
 import { GoogleReviews } from './GoogleReviews';
 import { HeroVideo } from './HeroVideo';
@@ -51,14 +51,15 @@ function PriceList({
     <section className="price-group">
       <h3>{title}</h3>
       <ul className="m-0 list-none p-0">
-        {services.map(({ name, price, note }) => {
+        {services.map(({ name, price, note, duration }) => {
           return (
             <li key={name}>
               <a
                 className="flex min-h-11 items-center justify-between gap-3"
                 href={'/agendar?servico=' + encodeURIComponent(name)}
               >
-                <span>{name}{note && <small className="block text-[#ddc8b3]">{note}</small>}</span>
+                <span>{name}<small className="block text-[#ddc8b3]">{serviceDuration(duration)}</small>
+                  {note && <small className="block text-[#ddc8b3]">{note}</small>}</span>
                 <strong className="price-amount">{money.format(price)}</strong>
               </a>
             </li>
@@ -79,7 +80,8 @@ function Services() {
           {info ? (
             <PriceList title="Serviços" services={info.services} />
           ) : (
-            <p>{error ? 'Os preços estão indisponíveis no momento.' : 'Carregando preços…'}</p>
+            error ? <p>Os preços estão indisponíveis no momento.</p>
+              : <div className="site-skeleton site-skeleton-prices" role="status" aria-label="Preparando preços" />
           )}
         </div>
       </div>
@@ -137,6 +139,7 @@ export function Landing() {
                 </a>
               </div>
             </div>
+            {/* TODO: trocar pelo vídeo original sem marca do Instagram quando Jonas enviar. */}
             <HeroVideo />
           </div>
         </section>

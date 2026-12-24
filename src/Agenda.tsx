@@ -1,18 +1,21 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { AgendaError, book, errorMessage, getSlots, money, useInfo, type Receipt, type Service } from './agenda-api';
+import { AgendaError, book, errorMessage, getSlots, money, serviceDuration, useInfo, type Receipt, type Service } from './agenda-api';
 import { InstagramButton, WhatsAppButton } from './SocialLinks';
-import { BookingCalendar } from './BookingCalendar';
+import { BookingCalendar, isClosedDate, openDate } from './BookingCalendar';
 import { PrivacyFooter, whatsapp } from './PrivacyLinks';
 import { isCompletePhone, PhoneInput } from './PhoneInput';
 import { CustomerNameInput } from './CustomerNameInput';
 
 const dateLabel = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'UTC' });
 const shopMap = 'https://www.google.com/maps/search/?api=1&query=TFBarber+Truck+Recife+Rua+Belmiro+Correia+42';
-const durationLabel = (service: string) => service === 'Platinado'
-  ? 'Aproximadamente 1h30 por atendimento'
-  : 'Aproximadamente 30 min por atendimento';
+function ExtraSummary({ extra, price }: { extra: Service; price: number }) {
+  return <div className="caption">
+    <p>Sobrancelha · {money.format(extra.price)} paga no local. A reserva online cobre só o serviço principal. Combine o extra pelo WhatsApp.</p>
+    <p><strong>Total estimado com o extra: {money.format(price + extra.price)}</strong></p>
+  </div>;
+}
 
-function Confirmation({ receipt }: { receipt: Receipt }) {
+function Confirmation({ receipt, service, extra }: { receipt: Receipt; service?: Service; extra?: Service }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
   return (
@@ -21,21 +24,23 @@ function Confirmation({ receipt }: { receipt: Receipt }) {
       <div className="receipt">
         <p><strong>{receipt.service} · {money.format(receipt.price)}</strong></p>
         <p>{dateLabel.format(new Date(receipt.day + 'T12:00:00Z'))} às {receipt.time}</p>
-        <p className="caption">{durationLabel(receipt.service)}</p>
+        {service && <p className="caption">Duração {serviceDuration(service.duration)}</p>}
         <p className="caption">{receipt.name}</p>
+        {extra && <ExtraSummary extra={extra} price={receipt.price} />}
       </div>
       <p>Envie a mensagem pelo WhatsApp para o Jonas confirmar seu horário.</p>
       <a className="booking-submit rounded-lg text-center font-bold" target="_blank" rel="noreferrer" href={whatsapp(
         'Olá! Quero confirmar meu agendamento na TF Barber Truck.\nNome: ' + receipt.name + '\nServiço: ' + receipt.service +
-        '\nData: ' + dateLabel.format(new Date(receipt.day + 'T12:00:00Z')) + '\nHorário: ' + receipt.time + '\nCódigo: ' + receipt.code
+        '\nData: ' + dateLabel.format(new Date(receipt.day + 'T12:00:00Z')) + '\nHorário: ' + receipt.time + '\nCódigo: ' + receipt.code +
+        (extra ? '\nTambém gostaria de confirmar se posso fazer sobrancelha e pagar no local.' : '')
       )}>Enviar confirmação pelo WhatsApp</a>
       <a href="/agendar">Voltar para a agenda</a>
     </section>
   );
 }
 
-function BookingForm({ today, lastDay, services }: { today: string; lastDay: string; services: Service[] }) {
-  const [day, setDay] = useState(today);
+function BookingForm({ today, lastDay, closedDates, services }: { today: string; lastDay: string; closedDates: string[]; services: Service[] }) {
+  const [day, setDay] = useState(() => openDate(today, today, lastDay, closedDates) ?? today);
   const [times, setTimes] = useState<string[]>();
   const [selectedTime, setSelectedTime] = useState('');
   const [availabilityError, setAvailabilityError] = useState('');
@@ -43,30 +48,33 @@ function BookingForm({ today, lastDay, services }: { today: string; lastDay: str
   const [receipt, setReceipt] = useState<Receipt>();
   const [submitting, setSubmitting] = useState(false);
   const [revision, setRevision] = useState(0);
-  const suggestedService = new URLSearchParams(location.search).get('servico');
+  const params = new URLSearchParams(location.search);
+  const suggestedService = params.get('servico');
   const [service, setService] = useState(suggestedService || services[0]?.name || '');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const selectedService = services.find(item => item.name === service);
+  const extra = params.get('extra') === 'sobrancelha' && service !== 'Sobrancelha'
+    ? services.find(item => item.name === 'Sobrancelha') : undefined;
   const price = selectedService?.price;
   const date = new Date(day + 'T12:00:00Z');
   const past = !!day && day < today;
-  const closed = date.getUTCDay() === 0;
+  const closed = isClosedDate(day, closedDates);
   const canSubmit = !!selectedTime && !!name.trim() && isCompletePhone(phone) && price !== undefined && !submitting;
   const emptyMessage = past ? 'Escolha a data de hoje ou uma data futura. ' : closed
-    ? 'A barbearia fecha aos domingos. ' : day === today ? 'Não há mais horários livres para hoje. '
+    ? 'A barbearia está fechada nesta data. ' : day === today ? 'Não há mais horários livres para hoje. '
     : 'Todos os horários desta data estão ocupados. ';
 
   useEffect(() => {
-    if (!day || past || closed) return;
+    if (!day || past || closed || !selectedService) return;
     const controller = new AbortController();
-    getSlots(day, controller.signal).then(result => {
+    getSlots(day, service, controller.signal).then(result => {
       if (!controller.signal.aborted) setTimes(result);
     }).catch(reason => {
       if (!controller.signal.aborted) setAvailabilityError(errorMessage(reason));
     });
     return () => controller.abort();
-  }, [day, past, closed, revision]);
+  }, [day, service, selectedService, past, closed, revision]);
 
   function clearAvailability() {
     setTimes(undefined);
@@ -75,7 +83,7 @@ function BookingForm({ today, lastDay, services }: { today: string; lastDay: str
   }
 
   function changeDay(next: string) {
-    if (next === day || next < today || next > lastDay || submitting) return;
+    if (next === day || next < today || next > lastDay || isClosedDate(next, closedDates) || submitting) return;
     clearAvailability();
     setDay(next);
   }
@@ -83,7 +91,8 @@ function BookingForm({ today, lastDay, services }: { today: string; lastDay: str
   function nextDay() {
     const next = new Date(day + 'T12:00:00Z');
     next.setUTCDate(next.getUTCDate() + 1);
-    changeDay(next.toISOString().slice(0, 10));
+    const nextOpen = openDate(next.toISOString().slice(0, 10), today, lastDay, closedDates);
+    if (nextOpen) changeDay(nextOpen);
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -106,25 +115,29 @@ function BookingForm({ today, lastDay, services }: { today: string; lastDay: str
     }
   }
 
-  if (receipt) return <Confirmation receipt={receipt} />;
+  if (receipt) return <Confirmation receipt={receipt} service={selectedService} extra={extra} />;
 
   return (
     <form className="grid gap-4 sm:gap-5" onSubmit={submit}>
       <div className="card-header"><h2>Agende seu horário</h2><p className="caption">Escolha um serviço e reserve em poucos passos.</p></div>
       <div className="grid gap-3 min-[461px]:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <label>Serviço
-          <select name="service" value={selectedService?.name ?? ''} onChange={event => setService(event.target.value)} disabled={submitting}>
+          <select name="service" value={selectedService?.name ?? ''} onChange={event => {
+            clearAvailability();
+            setService(event.target.value);
+          }} disabled={submitting}>
             {!selectedService && <option value="" disabled>Escolha outro serviço</option>}
             {services.map(({ name, price }) => <option key={name} value={name}>{name} · {money.format(price)}</option>)}
           </select>
           {selectedService?.note && <span className="caption">{selectedService.note}</span>}
+          {selectedService && <span className="caption">Duração {serviceDuration(selectedService.duration)}</span>}
           {!selectedService && service && <span className="caption">O serviço do link está indisponível. Escolha uma das opções.</span>}
         </label>
-        <BookingCalendar day={day} today={today} lastDay={lastDay} disabled={submitting} onChange={changeDay} />
+        <BookingCalendar day={day} today={today} lastDay={lastDay} closedDates={closedDates} disabled={submitting} onChange={changeDay} />
       </div>
       <div>
         <div className="slots-heading flex flex-wrap justify-between gap-x-3 gap-y-1">
-          <strong>Horários disponíveis</strong><span className="caption" aria-live="polite">{selectedService && durationLabel(service)}</span>
+          <strong>Horários disponíveis</strong>
         </div>
         <div className="mt-2 grid grid-cols-4 gap-[7px] min-[901px]:grid-cols-6" role="group" aria-label="Horários disponíveis" aria-live="polite">
           {times?.map(time => (
@@ -132,7 +145,7 @@ function BookingForm({ today, lastDay, services }: { today: string; lastDay: str
           ))}
           {!times?.length && (
             <p className="caption col-span-full">
-              {availabilityError || (!day ? 'Escolha uma data.' : past || closed || times ? emptyMessage : 'Buscando horários…')}
+              {availabilityError || (!selectedService ? 'Escolha um serviço.' : past || closed || times ? emptyMessage : 'Buscando horários…')}
               {day < lastDay && (closed || times?.length === 0) && <button className="next-day" type="button" onClick={nextDay}>Ver próximo dia →</button>}
             </p>
           )}
@@ -142,18 +155,19 @@ function BookingForm({ today, lastDay, services }: { today: string; lastDay: str
         <label>Nome<CustomerNameInput value={name} onChange={setName} disabled={submitting} /></label>
         <label>Telefone com DDD<PhoneInput required value={phone} onChange={setPhone} disabled={submitting} /></label>
       </div>
-      {selectedTime && price !== undefined && (
+      {(selectedTime || extra) && price !== undefined && (
         <div className="receipt" aria-live="polite">
           <p><strong>{service} · {money.format(price)}</strong></p>
-          <p className="caption">{dateLabel.format(date)} às {selectedTime}</p>
-          {!canSubmit && !submitting && <p className="caption">Preencha seu nome e telefone com DDD para confirmar.</p>}
+          {selectedTime && <p className="caption">{dateLabel.format(date)} às {selectedTime}</p>}
+          {extra && <ExtraSummary extra={extra} price={price} />}
+          {selectedTime && !canSubmit && !submitting && <p className="caption">Preencha seu nome e telefone com DDD para confirmar.</p>}
         </div>
       )}
       <button className="booking-submit" type="submit" disabled={!canSubmit}>
         {submitting ? 'Enviando…' : 'Solicitar agendamento'}
       </button>
       {/* TODO: validar com o barbeiro tolerância de atraso, prazos de cancelamento e consequências de falta. */}
-      <p className="caption">Se precisar cancelar ou remarcar, fale com a barbearia pelo <a className="underline" href={whatsapp('Olá! Preciso alterar meu agendamento.')} target="_blank" rel="noreferrer">WhatsApp</a>. Em caso de atraso ou falta, consulte a equipe sobre seu horário. <a className="underline" href="/privacidade">Privacidade</a></p>
+      <p className="caption">Para cancelar ou remarcar, informe o código da reserva pelo <a className="underline" href={whatsapp('Olá! Preciso alterar meu agendamento.')} target="_blank" rel="noreferrer">WhatsApp</a>. Se for se atrasar, avise a equipe assim que possível. <a className="underline" href="/privacidade">Privacidade</a></p>
       {error && <p className="status error" role="alert">{error}</p>}
     </form>
   );
@@ -199,9 +213,9 @@ export function Agenda() {
           </dl>
         </section>
         <section className="booking" aria-label="Agendamento">
-          {info ? <BookingForm today={info.today} lastDay={info.lastDay} services={info.services} /> : error
+          {info ? <BookingForm today={info.today} lastDay={info.lastDay} closedDates={info.closedDates} services={info.services} /> : error
             ? <div className="grid gap-5"><h2>Não foi possível abrir a agenda</h2><p role="alert">{error}</p><a href="/agendar">Tentar novamente</a></div>
-            : <p role="status">Carregando agenda…</p>}
+            : <div role="status" aria-label="Preparando agenda" className="site-skeleton site-skeleton-agenda" />}
         </section>
       </main>
       <footer className="wrap footer">

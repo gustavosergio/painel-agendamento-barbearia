@@ -38,3 +38,7 @@
 .review-pagination button::after { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #9d7e65; }
 .review-pagination button[aria-current="true"]::after { width: 19px; border-radius: 10px; background: #efc08b; }
 @media (prefers-reduced-motion: reduce) { .review-track { scroll-behavior: auto; } }
+
+.review-pagination button.review-arrow { font-size: 1.6rem; color: #efc08b; }
+.review-pagination button.review-arrow::after { display: none; }
+.review-pagination button.review-arrow:disabled { opacity: .4; }

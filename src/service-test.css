@@ -18,7 +18,7 @@
 .portrait-strand { fill: none; stroke: #ab8262; opacity: .44; stroke-width: 1.7; stroke-linecap: round; }
 .face-illustration[data-hair="true"] .portrait-hair,
 .face-illustration[data-beard="true"] :is(.portrait-beard, .portrait-mustache),
-.face-illustration[data-brow="true"] .portrait-brow { fill: #d7a55f; stroke: #f4cf92; }
+.face-illustration[data-brow="true"] .portrait-brow { stroke: #e7c8a3; stroke-width: 3; }
 .face-illustration[data-bleach="true"] .portrait-hair { fill: #eee8d4; stroke: #f9d79e; }
 .face-target {
   position: absolute;
@@ -51,6 +51,7 @@
 .face-target-bleach { top: 3%; width: 22%; height: 21%; display: grid; align-content: center; justify-items: center; gap: 2px; }
 .face-target-bleach { left: 4%; }
 .face-tool { width: clamp(28px, 9vw, 45px); height: auto; color: #e0b680; }
+.face-target-bleach[aria-pressed="false"] .face-tool { color: #d6c9b9; }
 .face-target-hair { left: 30%; top: 23%; width: 40%; height: 20%; }
 .face-target-brow { left: 31%; top: 43%; width: 38%; height: 12%; align-items: flex-end; }
 .face-target-mustache { left: 33%; top: 57%; width: 34%; height: 12%; align-items: center; }

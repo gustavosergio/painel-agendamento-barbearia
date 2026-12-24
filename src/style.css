@@ -180,16 +180,23 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   z-index: 20;
   min-height: 46px;
   padding: 10px 15px;
-  background: #174c38;
-  border: 1px solid #4e9b74;
-  color: #fff;
+  background: #211910;
+  border: 1px solid #d8a864;
+  color: #f8e8cf;
   box-shadow: 0 4px 18px #0005;
   text-decoration: none;
   font-size: .86rem;
 }
-.floating-whatsapp:hover { background: #235c45; }
-.whatsapp-chat { position: relative; display: block; width: 15px; height: 13px; border: 1.5px solid currentColor; border-radius: 5px; }
-.whatsapp-chat::after { content: ''; position: absolute; bottom: -3px; left: 2px; width: 5px; height: 5px; border-left: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; background: #174c38; transform: skewY(-35deg); }
+.floating-whatsapp:hover { background: #493323; }
+.whatsapp-chat { width: 20px; height: 20px; color: #efc587; }
+.site-skeleton {
+  min-height: 3rem;
+  border-radius: .65rem;
+  background: repeating-linear-gradient(to bottom, currentColor 0 1.5rem, transparent 1.5rem 2.4rem);
+  opacity: .12;
+}
+.site-skeleton-prices { min-height: 15rem; }
+.site-skeleton-agenda { min-height: 15rem; }
 @media (max-width: 540px) {
   .footer { align-items: flex-start; flex-direction: column; }
   .footer-actions { justify-content: flex-start; }

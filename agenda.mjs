@@ -1,13 +1,18 @@
 export const services = [
-  { name: 'Corte', price: 50 },
-  { name: 'Barba e corte', price: 70 },
-  { name: 'Barba', price: 40 },
-  { name: 'Platinado', price: 100, note: 'Valor apenas do platinado. Corte e barba são cobrados à parte.' },
-  { name: 'Sobrancelha', price: 15 },
+  { name: 'Corte', price: 50, duration: 30 },
+  { name: 'Barba e corte', price: 70, duration: 30 },
+  { name: 'Barba', price: 40, duration: 30 },
+  { name: 'Platinado', price: 100, duration: 90, note: 'Valor apenas do platinado. Corte e barba são cobrados à parte.' },
+  { name: 'Sobrancelha', price: 15, duration: 30 },
   { name: 'Manutenção de corte', price: 25, retired: true },
   { name: 'Manutenção de barba e corte', price: 45, retired: true },
   { name: 'Manutenção de barba', price: 20, retired: true }
 ];
+// TODO: confirmar com Jonas as durações reais (especialmente o combo), o almoço e o último início aos sábados.
+// TODO: confirmar o expediente nos dias 24/12 e 31/12.
+const annualHolidays = ['01-01', '12-25'];
+const activeServices = services.filter(service => !service.retired);
+const minutes = time => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
 export const slots = Array.from({ length: 48 }, (_, i) => String(Math.floor(i / 2)).padStart(2, '0') + (i % 2 ? ':30' : ':00'));
 const timeZone = 'America/Recife';
 const dateFormat = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -30,16 +35,38 @@ export function parseDay(day) {
   if (Number.isNaN(+date) || date.toISOString().slice(0, 10) !== day) fail(400, 'Informe uma data válida.');
   return date;
 }
-async function available(day, store) {
-  const date = parseDay(day);
-  const weekday = date.getUTCDay();
+function holiday(day) {
+  return annualHolidays.includes(day.slice(5));
+}
+
+function hoursForDay(day) {
+  const weekday = parseDay(day).getUTCDay();
+  if (weekday === 0 || holiday(day)) return null;
+  return weekday === 6 ? { opening: '09:00', closing: '16:00' } : { opening: '10:00', closing: '19:00' };
+}
+
+function fitsClosing(time, duration, closing) {
+  return minutes(time) + duration <= minutes(closing);
+}
+
+export function validateManualSchedule(day, time, service) {
+  const hours = hoursForDay(day);
+  if (!hours) fail(400, 'A barbearia está fechada nesta data.');
+  const duration = activeServices.find(item => item.name === service)?.duration ?? 30;
+  if (!fitsClosing(time, duration, hours.closing)) fail(400, 'O atendimento terminaria após o fechamento.');
+}
+
+async function available(day, store, serviceName) {
+  const hours = hoursForDay(day);
   const currentDay = today();
-  if (weekday === 0 || day < currentDay || day > lastBookableDay(currentDay)) return [];
-  const opening = weekday === 6 ? '09:00' : '10:00';
-  const closing = weekday === 6 ? '16:00' : '19:00';
+  if (!hours || day < currentDay || day > lastBookableDay(currentDay)) return [];
+  const selected = activeServices.find(service => service.name === serviceName);
+  if (serviceName && !selected) fail(400, 'Escolha um serviço disponível.');
+  const { opening, closing } = hours;
   const occupied = new Set(await store.occupied(day));
   const currentTime = timeFormat.format(new Date());
-  return slots.filter(time => opening <= time && time < closing &&
+  // O Platinado usa um bloco de início. O Jonas pode atender cortes enquanto a tinta age.
+  return slots.filter(time => opening <= time && fitsClosing(time, selected?.duration ?? 30, closing) &&
     (day > currentDay || time > currentTime) && !occupied.has(time));
 }
 function clean(value, max) { return typeof value === 'string' ? value.trim().replace(/\s+/g, ' ').slice(0, max) : ''; }
@@ -63,7 +90,7 @@ export function bookingDetails(body, { optionalPhone = false } = {}) {
 async function reserve(body, store) {
   const booking = bookingDetails(body);
   const { day, time } = booking;
-  if (!(await available(day, store)).includes(time)) fail(409, 'Este horário não está disponível. Escolha outro.');
+  if (!(await available(day, store, booking.service)).includes(time)) fail(409, 'Este horário não está disponível. Escolha outro.');
   // TODO: validar com o barbeiro o prazo para expirar agendamentos pendentes.
   const code = await store.reserve(booking);
   if (!code) fail(409, 'Este horário não está disponível. Escolha outro.');
@@ -77,10 +104,17 @@ export async function agenda(request, action, store) {
   try {
     if (request.method === 'GET' && action === 'info') {
       const currentDay = today();
-      return json({ services: services.filter(service => !service.retired), today: currentDay, lastDay: lastBookableDay(currentDay) });
+      const lastDay = lastBookableDay(currentDay);
+      const closedDates = [];
+      for (const date = parseDay(currentDay); date.toISOString().slice(0, 10) <= lastDay; date.setUTCDate(date.getUTCDate() + 1)) {
+        const day = date.toISOString().slice(0, 10);
+        if (holiday(day)) closedDates.push(day);
+      }
+      return json({ services: activeServices, today: currentDay, lastDay, closedDates });
     }
     if (request.method === 'GET' && action === 'slots') {
-      return json(await available(new URL(request.url).searchParams.get('day'), store));
+      const params = new URL(request.url).searchParams;
+      return json(await available(params.get('day'), store, params.get('service')));
     }
     if (request.method === 'POST' && action === 'book') {
       if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type') || '')) fail(415, 'Envie dados em JSON.');

@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 
-export type Service = { name: string; price: number; note?: string };
-type Info = { services: Service[]; today: string; lastDay: string };
+export type Service = { name: string; price: number; duration: number; note?: string };
+type Info = { services: Service[]; today: string; lastDay: string; closedDates: string[] };
 export type BookingInput = { day: string; time: string; name: string; phone: string; service: string };
 export type Receipt = Omit<BookingInput, 'phone'> & { price: number; code: string };
 
 export const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+export const serviceDuration = (minutes: number) => minutes === 90 ? 'aprox. 1h30' : 'aprox. ' + minutes + ' min';
 
 export class AgendaError extends Error {
   constructor(message: string, readonly status: number) {
@@ -35,8 +36,8 @@ export function useInfo() {
   return { info, error };
 }
 
-export function getSlots(day: string, signal: AbortSignal) {
-  return api<string[]>('slots?day=' + encodeURIComponent(day), { signal });
+export function getSlots(day: string, service: string, signal: AbortSignal) {
+  return api<string[]>('slots?' + new URLSearchParams({ day, service }), { signal });
 }
 
 export function book(input: BookingInput) {

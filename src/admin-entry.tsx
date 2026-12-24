@@ -389,7 +389,7 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: Se
                 </label>
               </div>
               <p className="caption !text-[#ddc4a7]">
-                O painel permite encaixes de 30 minutos fora do expediente.
+                O painel permite encaixes em blocos de 30 minutos. O atendimento deve terminar até o fechamento.
               </p>
               <button className="admin-primary" disabled={busy}>
                 Salvar atendimento

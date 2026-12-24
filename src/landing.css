@@ -49,7 +49,7 @@
   grid-template-columns: minmax(0, 1.45fr) minmax(0, .85fr);
   gap: clamp(18px, 5vw, 76px);
   align-items: center;
-  padding-block: clamp(30px, 4.5vw, 64px);
+  padding-block: clamp(30px, 4vw, 56px) clamp(20px, 2.5vw, 38px);
 }
 .hero-copy { width: min(100%, 680px); }
 .hero-copy .location { color: #e2b986; font-size: .74rem; letter-spacing: .23em; }

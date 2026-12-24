@@ -5,16 +5,8 @@ type Review = { name: string; rating: number; quote: string };
 
 const reviews: Review[] = [
   {
-    name: 'Gustavo Sérgio', rating: 5,
-    quote: 'Corto o cabelo aqui há anos e não troco por outra barbearia. Jonas é muito caprichoso, entende exatamente o corte que eu quero e o atendimento é sempre na hora marcada. ambiente top e preço bom. Recomendo demais!'
-  },
-  {
     name: 'Pedro Manoel', rating: 5,
     quote: 'A melhor barbearia Da Região metropolitana ótimo atendimento tudo maravilhoso tudo do meu agrado posso Garantir Que você não vai se arrepender 👏👏👏👏'
-  },
-  {
-    name: 'Gabriel Jose', rating: 5,
-    quote: '“O resultado ficou incrível, mal posso esperar para ter outro horário marcado com vocês!”\n“Obrigada por realçar minhas qualidades e me deixar lindo. Com vocês, aprendi a gostar mais de mim.”'
   },
   {
     name: 'Maria Fernanda Tavares', rating: 5,
@@ -27,6 +19,10 @@ const reviews: Review[] = [
   {
     name: 'Clelia Franco', rating: 5,
     quote: 'Excelente espaço, moderno, jovem e despojado. Atualizado nas tendências para atender todos os estilos para compor a estética capilar e facial!! E as crianças também são atendidas para o corte de cabelo!! 😃'
+  },
+  {
+    name: 'Gustavo Sérgio', rating: 5,
+    quote: 'Corto o cabelo aqui há anos e não troco por outra barbearia. Jonas é muito caprichoso, entende exatamente o corte que eu quero e o atendimento é sempre na hora marcada. ambiente top e preço bom. Recomendo demais!'
   }
 ];
 const googleProfile = 'https://www.google.com/maps/search/?api=1&query=TFBarber+Truck+Recife+Rua+Belmiro+Correia+42';
@@ -104,6 +100,8 @@ function ReviewCarousel({ items }: { items: Review[] }) {
       </ul>
       {items.length > 1 && (
         <div className="review-pagination" aria-label="Selecionar avaliação">
+          <button type="button" className="review-arrow" aria-label="Avaliação anterior" disabled={active === 0}
+            onClick={() => show(currentSlide() - 1)}>‹</button>
           {items.map((_, index) => (
             <button
               type="button"
@@ -113,6 +111,8 @@ function ReviewCarousel({ items }: { items: Review[] }) {
               onClick={() => show(index)}
             />
           ))}
+          <button type="button" className="review-arrow" aria-label="Próxima avaliação" disabled={active === items.length - 1}
+            onClick={() => show(currentSlide() + 1)}>›</button>
         </div>
       )}
     </div>

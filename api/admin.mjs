@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { bookingDetails, fail, parseDay, services, slots, today } from '../agenda.mjs';
+import { bookingDetails, fail, parseDay, services, slots, today, validateManualSchedule } from '../agenda.mjs';
 import { connect, store } from '../agenda-store.mjs';
 
 const cookieName = 'tf_admin';
@@ -52,7 +52,9 @@ async function update(body) {
   }
   if (body.action === 'create') {
     slot(body.day, body.time);
-    const code = await store.reserve(bookingDetails(body, { optionalPhone: true }), 'confirmed');
+    const booking = bookingDetails(body, { optionalPhone: true });
+    validateManualSchedule(booking.day, booking.time, booking.service);
+    const code = await store.reserve(booking, 'confirmed');
     if (!code) fail(409, 'Horário ocupado ou bloqueado.');
     return;
   }
@@ -73,13 +75,12 @@ async function update(body) {
   let rows;
   if (body.action === 'move') {
     slot(body.day, body.time);
-    const retired = services.filter(service => service.retired).map(service => service.name);
+    const [booking] = await sql`SELECT service FROM tf_agenda.bookings WHERE id=${body.id} AND status IN ('pending','confirmed')`;
+    if (!booking) fail(409, 'Atendimento alterado ou indisponível.');
+    if (services.some(service => service.retired && service.name === booking.service)) fail(400, 'Este serviço não aceita remarcações.');
+    validateManualSchedule(body.day, body.time, booking.service);
     rows = await sql`UPDATE tf_agenda.bookings SET day=${body.day}, time=${body.time}
-      WHERE id=${body.id} AND status IN ('pending','confirmed') AND service NOT IN ${sql(retired)} RETURNING id`;
-    if (!rows.length) {
-      const [booking] = await sql`SELECT service FROM tf_agenda.bookings WHERE id=${body.id} AND status IN ('pending','confirmed')`;
-      if (booking && retired.includes(booking.service)) fail(400, 'Este serviço não aceita remarcações.');
-    }
+      WHERE id=${body.id} AND status IN ('pending','confirmed') RETURNING id`;
   } else if (body.action === 'unblock') {
     rows = await sql`UPDATE tf_agenda.bookings SET status='cancelled'
       WHERE block_group=${body.id} AND status='blocked' RETURNING id`;
