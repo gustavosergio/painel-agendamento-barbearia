@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { bookingDetails, fail, parseDay, services, slots, today, validateManualSchedule } from '../agenda.mjs';
+import { available, bookingDetails, fail, parseDay, services, slots, today, validateManualSchedule } from '../agenda.mjs';
 import { connect, store } from '../agenda-store.mjs';
 
 const cookieName = 'tf_admin';
@@ -143,6 +143,9 @@ export default {
       if (request.method !== 'GET') fail(405, 'Método inválido.');
       await requireAdmin(request);
       const params = new URL(request.url).searchParams;
+      if (params.has('slots')) {
+        return reply(await available(params.get('slots'), store, params.get('service'), { admin: true }));
+      }
       if (params.get('avatar') === '1') {
         const sql = await connect();
         const [profile] = await sql`SELECT avatar FROM tf_agenda.admin_profiles WHERE user_id=${process.env.ADMIN_USER_ID}`;

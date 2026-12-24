@@ -49,27 +49,32 @@ function fitsClosing(time, duration, closing) {
   return minutes(time) + duration <= minutes(closing);
 }
 
-export function validateManualSchedule(day, time, service) {
-  const hours = hoursForDay(day);
-  if (!hours) fail(400, 'A barbearia está fechada nesta data.');
-  const duration = activeServices.find(item => item.name === service)?.duration ?? 30;
-  if (!fitsClosing(time, duration, hours.closing)) fail(400, 'O atendimento terminaria após o fechamento.');
-}
-
-async function available(day, store, serviceName) {
-  const selected = activeServices.find(service => service.name === serviceName);
-  if (serviceName && !selected) fail(400, 'Escolha um serviço disponível.');
-  if (selected?.requiresService) fail(400, 'A sobrancelha só pode ser marcada junto com outro serviço.');
-  if (selected?.channel === 'whatsapp') fail(400, 'Agende o Platinado pelo WhatsApp da barbearia.');
+function bookableStarts(day, duration) {
   const hours = hoursForDay(day);
   const currentDay = today();
   if (!hours || day < currentDay || day > lastBookableDay(currentDay)) return [];
-  const { opening, closing } = hours;
-  const occupied = new Set(await store.occupied(day));
   const currentTime = timeFormat.format(new Date());
-  // O Platinado usa um bloco de início. O Jonas pode atender cortes enquanto a tinta age.
-  return slots.filter(time => opening <= time && fitsClosing(time, selected?.duration ?? 30, closing) &&
-    (day > currentDay || time > currentTime) && !occupied.has(time));
+  // O Platinado ocupa apenas o bloco inicial, mas precisa terminar antes do fechamento.
+  return slots.filter(time => hours.opening <= time && fitsClosing(time, duration, hours.closing) &&
+    (day > currentDay || time > currentTime));
+}
+
+export function validateManualSchedule(day, time, service) {
+  const duration = activeServices.find(item => item.name === service)?.duration ?? 30;
+  if (!bookableStarts(day, duration).includes(time)) {
+    fail(400, 'Escolha um horário futuro dentro do expediente e dos próximos três meses.');
+  }
+}
+
+export async function available(day, store, serviceName, { admin = false } = {}) {
+  const selected = activeServices.find(service => service.name === serviceName);
+  if (serviceName && !selected) fail(400, 'Escolha um serviço disponível.');
+  if (selected?.requiresService) fail(400, 'A sobrancelha só pode ser marcada junto com outro serviço.');
+  if (!admin && selected?.channel === 'whatsapp') fail(400, 'Agende o Platinado pelo WhatsApp da barbearia.');
+  const starts = bookableStarts(day, selected?.duration ?? 30);
+  if (!starts.length) return starts;
+  const occupied = new Set(await store.occupied(day));
+  return starts.filter(time => !occupied.has(time));
 }
 function clean(value, max) { return typeof value === 'string' ? value.trim().replace(/\s+/g, ' ').slice(0, max) : ''; }
 export function bookingDetails(body, { optionalPhone = false } = {}) {

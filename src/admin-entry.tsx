@@ -1,3 +1,4 @@
+import { BookingCalendar, openDate } from './BookingCalendar';
 import { bookingReference } from './booking-reference';
 import { createRoot } from 'react-dom/client';
 import { AdminLogin } from './AdminLogin';
@@ -77,7 +78,62 @@ async function api<T>(query = '', data?: Record<string, unknown>, signal?: Abort
   return payload;
 }
 
-function AdminPanel({ initialDay, services }: { initialDay: string; services: Service[] }) {
+type ScheduleWindow = { today: string; lastDay: string; closedDates: string[] };
+
+function AdminScheduleFields({ window, date, service, busy, label, buttonClass }: {
+  window: ScheduleWindow;
+  date: string;
+  service: string;
+  busy: boolean;
+  label: string;
+  buttonClass: string;
+}) {
+  const { today, lastDay, closedDates } = window;
+  const [day, setDay] = useState(() =>
+    openDate(date >= today && date <= lastDay ? date : today, today, lastDay, closedDates) ??
+    openDate(today, today, lastDay, closedDates) ?? today);
+  const [time, setTime] = useState('');
+  const [slots, setSlots] = useState<string[]>();
+  const [error, setError] = useState('');
+  useEffect(() => {
+    if (!service) return;
+    const request = new AbortController();
+    const query = new URLSearchParams({ slots: day, service });
+    void api<string[]>('?' + query, undefined, request.signal).then(values => {
+      if (!request.signal.aborted) setSlots(values);
+    }).catch(reason => {
+      if (!request.signal.aborted) setError(reason instanceof Error ? reason.message : 'Não foi possível carregar os horários.');
+    });
+    return () => request.abort();
+  }, [day, service]);
+
+  return <>
+    <BookingCalendar day={day} today={today} lastDay={lastDay} closedDates={closedDates}
+      disabled={busy} onChange={next => {
+        if (next === day) return;
+        setTime('');
+        setSlots(undefined);
+        setError('');
+        setDay(next);
+      }} />
+    <input type="hidden" name="day" value={day} />
+    <input type="hidden" name="time" value={time} />
+    <div>
+      <strong className="slots-heading">Horários disponíveis</strong>
+      <div className="mt-2 grid grid-cols-4 gap-[7px] min-[901px]:grid-cols-6" role="group"
+        aria-label="Horários disponíveis" aria-live="polite">
+        {slots?.map(slot => <button key={slot} className="slot" type="button" disabled={busy}
+          aria-pressed={slot === time} onClick={() => setTime(slot)}>{slot}</button>)}
+        {!slots?.length && <p className="admin-muted col-span-full">
+          {error || (!service ? 'Escolha um serviço.' : slots ? 'Sem horários nesta data.' : 'Buscando horários…')}
+        </p>}
+      </div>
+    </div>
+    <button className={buttonClass} disabled={busy || !time}>{label}</button>
+  </>;
+}
+
+function AdminPanel({ initialDay, services, schedule }: { initialDay: string; services: Service[]; schedule: ScheduleWindow }) {
   const [access, setAccess] = useState<'checking' | 'login' | 'ready'>('checking');
   const [section, setSection] = useState<Section>('agenda');
   const [avatar, setAvatar] = useState<string | null>(null);
@@ -358,18 +414,9 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: Se
                     ))}
                   </div>
                   {editing === row.id && (
-                    <form className="grid gap-2 sm:grid-cols-3" onSubmit={submit('move', { id: row.id })}>
-                      <label>
-                        Nova data
-                        <input type="date" name="day" defaultValue={row.day} required />
-                      </label>
-                      <label>
-                        Novo horário
-                        <input type="time" step={1800} name="time" defaultValue={row.time} required />
-                      </label>
-                      <button className={button} disabled={busy}>
-                        Salvar remarcação
-                      </button>
+                    <form className="grid gap-3" onSubmit={submit('move', { id: row.id })}>
+                      <AdminScheduleFields key={row.id + ':' + revision} window={schedule} date={row.day}
+                        service={row.service} busy={busy} label="Salvar remarcação" buttonClass={button} />
                     </form>
                   )}
                 </article>
@@ -401,22 +448,8 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: Se
               {eyebrowService && <label className="booking-add-service">
                 <input type="checkbox" name="eyebrow" /> Incluir sobrancelha · {money(eyebrowService.price * 100)}
               </label>}
-              <div className="grid grid-cols-2 gap-2">
-                <label>
-                  Data
-                  <input type="date" name="day" defaultValue={day} key={day} required />
-                </label>
-                <label>
-                  Horário
-                  <input type="time" step={1800} name="time" required />
-                </label>
-              </div>
-              <p className="caption !text-[#ddc4a7]">
-                O painel permite encaixes em blocos de 30 minutos. O atendimento deve terminar até o fechamento.
-              </p>
-              <button className="admin-primary" disabled={busy}>
-                Salvar atendimento
-              </button>
+              <AdminScheduleFields key={day + ':' + createService + ':' + revision} window={schedule} date={day}
+                service={selectedCreateService?.name ?? ''} busy={busy} label="Salvar atendimento" buttonClass="admin-primary" />
             </form>
 
         }
@@ -526,7 +559,7 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: Se
 function Admin() {
   const { info, error } = useInfo();
   return info ? (
-    <AdminPanel initialDay={info.today} services={info.services} />
+    <AdminPanel initialDay={info.today} services={info.services} schedule={info} />
   ) : (
     <AdminLogin checking error={error} />
   );
