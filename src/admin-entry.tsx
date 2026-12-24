@@ -89,32 +89,34 @@ async function drawAvatar(file: File, canvas: HTMLCanvasElement) {
   }
 }
 
-function ProfilePhotoPreview({ file }: { file: File }) {
+function ProfilePhotoPreview({ photo }: { photo: File | HTMLCanvasElement }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [readyFile, setReadyFile] = useState<File | null>(null);
+  const [readyPhoto, setReadyPhoto] = useState<File | HTMLCanvasElement | null>(null);
   useEffect(() => {
     let cancelled = false;
-    const preview = document.createElement('canvas');
-    void drawAvatar(file, preview).then(() => {
+    async function renderPreview() {
+      const preview = photo instanceof File ? document.createElement('canvas') : photo;
+      if (photo instanceof File) await drawAvatar(photo, preview);
       if (cancelled || !canvas.current) return;
       const context = canvas.current.getContext('2d');
       if (!context) return;
       context.drawImage(preview, 0, 0);
-      setReadyFile(file);
-    }).catch(() => {
+      setReadyPhoto(photo);
+    }
+    void renderPreview().catch(() => {
       // O formulário informa o erro de formato ao tentar salvar.
     });
     return () => { cancelled = true; };
-  }, [file]);
+  }, [photo]);
   return <canvas ref={canvas} width={256} height={256} role="img" aria-label="Prévia da foto de perfil"
-    hidden={readyFile !== file} className="absolute inset-0 h-full w-full" />;
+    hidden={readyPhoto !== photo} className="absolute inset-0 h-full w-full" />;
 }
 
 function AdminPanel({ initialDay, services }: { initialDay: string; services: { name: string }[] }) {
   const [access, setAccess] = useState<'checking' | 'login' | 'ready'>('checking');
   const [section, setSection] = useState<Section>('agenda');
   const [avatar, setAvatar] = useState<string | null>(null);
-  const [cameraPhoto, setCameraPhoto] = useState<string | null>(null);
+  const [cameraPhoto, setCameraPhoto] = useState<HTMLCanvasElement | null>(null);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [username, setUsername] = useState('');
   const [feedback, setFeedback] = useState('');
@@ -247,6 +249,7 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
   }
   const loading = loadedRange !== start + end;
   const photo = avatar ? <img src={avatar} alt="Foto de perfil" /> : <span aria-hidden="true">{username[0]?.toUpperCase() || '—'}</span>;
+  const draftPhoto = cameraPhoto ?? photoFile;
 
   return (
     <main className="admin-dashboard">
@@ -499,14 +502,17 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
           <h2 className="admin-subheading">Foto de perfil</h2>
           <span className="admin-avatar admin-avatar-large relative">
             {photo}
-            {photoFile && <ProfilePhotoPreview file={photoFile} />}
+            {draftPhoto && <ProfilePhotoPreview photo={draftPhoto} />}
           </span>
-          <ProfileCamera onPhoto={setCameraPhoto} />
+          <ProfileCamera onPhoto={(capture) => {
+            setPhotoFile(null);
+            setCameraPhoto(capture);
+          }} />
           {cameraPhoto && <div className="grid gap-2">
             <p role="status">Foto capturada. Salve para usá-la no perfil.</p>
             <div className="flex flex-wrap gap-2">
               <button type="button" className="admin-primary" disabled={busy} onClick={async () => {
-                if (await send({ action: 'avatar', avatar: cameraPhoto })) {
+                if (await send({ action: 'avatar', avatar: cameraPhoto.toDataURL('image/jpeg', 0.85) })) {
                   setCameraPhoto(null);
                   setFeedback('Foto de perfil salva.');
                 }
@@ -532,7 +538,13 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
               <p className="admin-muted break-all" role="status">{photoFile.name}</p>
             ) : (
               <label>Escolher foto<input type="file" accept="image/jpeg,image/png,image/webp"
-                onChange={(event) => setPhotoFile(event.currentTarget.files?.[0] ?? null)} /></label>
+                onChange={(event) => {
+                  const file = event.currentTarget.files?.[0];
+                  if (file) {
+                    setCameraPhoto(null);
+                    setPhotoFile(file);
+                  }
+                }} /></label>
             )}
             <div className="flex flex-wrap gap-2">
               {photoFile && <>

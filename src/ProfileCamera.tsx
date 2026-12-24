@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-export function ProfileCamera({ onPhoto }: { onPhoto: (photo: string) => void }) {
+export function ProfileCamera({ onPhoto }: { onPhoto: (photo: HTMLCanvasElement) => void }) {
   const stream = useRef<MediaStream | null>(null);
   const request = useRef(0);
   const video = useRef<HTMLVideoElement>(null);
@@ -63,7 +63,7 @@ export function ProfileCamera({ onPhoto }: { onPhoto: (photo: string) => void })
       return;
     }
     context.drawImage(preview, (preview.videoWidth - size) / 2, (preview.videoHeight - size) / 2, size, size, 0, 0, 256, 256);
-    onPhoto(canvas.toDataURL('image/jpeg', 0.85));
+    onPhoto(canvas);
     setError('');
     close();
   }
