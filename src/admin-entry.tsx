@@ -339,7 +339,13 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: Se
                         key={status}
                         className={status === 'completed' ? 'admin-primary' : button}
                         disabled={busy}
-                        onClick={() => void send({ action: 'status', id: row.id, status })}
+                        onClick={() => {
+                          if (status === 'cancelled' &&
+                            !window.confirm('Confirma o cancelamento deste agendamento? O horário será liberado.')) {
+                            return;
+                          }
+                          void send({ action: 'status', id: row.id, status });
+                        }}
                       >
                         {label}
                       </button>
