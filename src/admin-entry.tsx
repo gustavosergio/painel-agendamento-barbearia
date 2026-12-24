@@ -344,6 +344,10 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: Se
                             !window.confirm('Confirma o cancelamento deste agendamento? O horário será liberado.')) {
                             return;
                           }
+                          if (status === 'confirmed' &&
+                            !window.confirm('Confirma a reserva deste agendamento?')) {
+                            return;
+                          }
                           void send({ action: 'status', id: row.id, status });
                         }}
                       >
