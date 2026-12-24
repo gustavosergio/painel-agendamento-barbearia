@@ -29,7 +29,9 @@ const googleProfile = 'https://www.google.com/maps/search/?api=1&query=TFBarber+
 
 function ReviewCarousel({ items }: { items: Review[] }) {
   const track = useRef<HTMLUListElement>(null);
-  const drag = useRef<{ pointer: number; x: number; scroll: number } | null>(null);
+  const drag = useRef<{
+    pointer: number; x: number; y: number; scroll: number; slide: number; horizontal: boolean;
+  } | null>(null);
   const [active, setActive] = useState(0);
 
   function currentSlide() {
@@ -44,24 +46,51 @@ function ReviewCarousel({ items }: { items: Review[] }) {
   }
 
   function startDrag(event: PointerEvent<HTMLUListElement>) {
-    if (event.pointerType !== 'mouse' || event.button !== 0 || items.length < 2) return;
+    if (!event.isPrimary || event.button !== 0 || items.length < 2) return;
     const element = event.currentTarget;
-    drag.current = { pointer: event.pointerId, x: event.clientX, scroll: element.scrollLeft };
+    drag.current = {
+      pointer: event.pointerId, x: event.clientX, y: event.clientY,
+      scroll: element.scrollLeft, slide: currentSlide(), horizontal: false,
+    };
     element.setPointerCapture(event.pointerId);
-    element.dataset.dragging = 'true';
   }
 
   function moveDrag(event: PointerEvent<HTMLUListElement>) {
-    if (drag.current?.pointer !== event.pointerId) return;
-    event.currentTarget.scrollLeft = drag.current.scroll - (event.clientX - drag.current.x);
+    const gesture = drag.current;
+    if (gesture?.pointer !== event.pointerId) return;
+    const element = event.currentTarget;
+    const offset = event.clientX - gesture.x;
+    if (!gesture.horizontal) {
+      const vertical = Math.abs(event.clientY - gesture.y);
+      if (vertical > 8 && vertical >= Math.abs(offset)) {
+        drag.current = null;
+        return;
+      }
+      if (Math.abs(offset) < 8) return;
+      gesture.horizontal = true;
+      element.dataset.dragging = 'true';
+    }
+    const next = gesture.scroll - offset;
+    const bounded = Math.max(0, Math.min(element.scrollWidth - element.clientWidth, next));
+    const excess = bounded - next;
+    const stretch = 56 * excess / (Math.abs(excess) + 135);
+    element.scrollLeft = bounded;
+    element.style.setProperty('--review-stretch', stretch + 'px');
   }
 
   function stopDrag(event: PointerEvent<HTMLUListElement>) {
-    if (drag.current?.pointer !== event.pointerId) return;
+    const gesture = drag.current;
+    if (gesture?.pointer !== event.pointerId) return;
+    const element = event.currentTarget;
     const slide = currentSlide();
+    const travelled = element.scrollLeft - gesture.scroll;
     drag.current = null;
-    delete event.currentTarget.dataset.dragging;
-    show(slide);
+    if (!gesture.horizontal) return;
+    delete element.dataset.dragging;
+    element.style.removeProperty('--review-stretch');
+    const step = event.type === 'pointerup' && slide === gesture.slide && Math.abs(travelled) >= 40
+      ? Math.sign(travelled) : 0;
+    show(slide + step);
   }
 
   function navigate(event: KeyboardEvent<HTMLUListElement>) {
