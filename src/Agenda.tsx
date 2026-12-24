@@ -4,6 +4,7 @@ import { InstagramButton, WhatsAppButton } from './SocialLinks';
 import { BookingCalendar } from './BookingCalendar';
 import { PrivacyFooter, whatsapp } from './PrivacyLinks';
 import { isCompletePhone, PhoneInput } from './PhoneInput';
+import { CustomerNameInput } from './CustomerNameInput';
 
 const dateLabel = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'UTC' });
 const shopMap = 'https://www.google.com/maps/search/?api=1&query=TFBarber+Truck+Recife+Rua+Belmiro+Correia+42';
@@ -130,7 +131,7 @@ function BookingForm({ today, lastDay, services }: { today: string; lastDay: str
         </div>
       </div>
       <div className="grid grid-cols-2 gap-3">
-        <label>Nome<input name="name" required maxLength={90} autoComplete="name" value={name} onChange={event => setName(event.target.value)} disabled={submitting} /></label>
+        <label>Nome<CustomerNameInput value={name} onChange={setName} disabled={submitting} /></label>
         <label>Telefone com DDD<PhoneInput required value={phone} onChange={setPhone} disabled={submitting} /></label>
       </div>
       {selectedTime && price !== undefined && (

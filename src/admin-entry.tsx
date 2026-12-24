@@ -3,6 +3,7 @@ import { AdminLogin } from './AdminLogin';
 import { ProfileCamera } from './ProfileCamera';
 import { ProfilePhotoCrop } from './ProfilePhotoCrop';
 import { PhoneInput } from './PhoneInput';
+import { CustomerNameInput } from './CustomerNameInput';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useInfo } from './agenda-api';
 import { PrivacyFooter, whatsapp } from './PrivacyLinks';
@@ -353,7 +354,7 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
 
               <label>
                 Nome
-                <input name="name" required maxLength={90} />
+                <CustomerNameInput />
               </label>
               <label>
                 Telefone com DDD (opcional)

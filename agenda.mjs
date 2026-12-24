@@ -46,13 +46,14 @@ function clean(value, max) { return typeof value === 'string' ? value.trim().rep
 export function bookingDetails(body, { optionalPhone = false } = {}) {
   const { day, time } = body;
   const name = clean(body.name, 90);
+  if (!name || /\p{N}/u.test(body.name)) fail(400, 'Informe o nome sem números.');
   const phone = clean(body.phone, 30);
   const service = clean(body.service, 80);
   const selected = services.find(item => item.name === service);
   const digits = phone.replace(/\D/g, '');
   const validPhone = /^\+?[\d() .-]+$/.test(phone) && /^(55)?[1-9]\d{9,10}$/.test(digits);
-  if (!name || !selected || (!validPhone && !(optionalPhone && !phone))) {
-    fail(400, 'Confira o nome, o telefone e o serviço.');
+  if (!selected || (!validPhone && !(optionalPhone && !phone))) {
+    fail(400, 'Confira o telefone e o serviço.');
   }
   return { day, time, name, phone: digits && digits.length <= 11 ? '55' + digits : digits, service, price: selected.price };
 }
