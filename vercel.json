@@ -4,6 +4,12 @@
   "outputDirectory": "dist",
   "redirects": [
     {
+      "source": "/",
+      "has": [{ "type": "host", "value": "painel-agendamento-barbearia.vercel.app" }],
+      "destination": "https://tfbarbertruck.vercel.app/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [{ "type": "host", "value": "painel-agendamento-barbearia.vercel.app" }],
       "destination": "https://tfbarbertruck.vercel.app/:path*",
