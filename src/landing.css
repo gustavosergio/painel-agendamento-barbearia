@@ -214,8 +214,8 @@
   background: #e4d5c1;
   border: 1px solid #cbb79f;
 }
-.landing-instagram { display: inline-flex; align-items: center; gap: .45rem; }
-.landing-instagram svg { flex: none; }
+.landing-social-link { display: inline-flex; align-items: center; gap: .45rem; }
+.landing-social-link svg { flex: none; }
 .landing-instagram-nav {
   padding: .45rem .7rem;
   border: 1px solid #8b6644;

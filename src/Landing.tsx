@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useInfo, money, type Service } from './agenda-api';
-import { InstagramButton, WhatsAppButton } from './SocialLinks';
+import { InstagramButton, WhatsAppButton, WhatsAppIcon } from './SocialLinks';
 import { GoogleReviews } from './GoogleReviews';
 import { HeroVideo } from './HeroVideo';
 import { PrivacyFooter, whatsapp } from './PrivacyLinks';
@@ -225,7 +225,11 @@ export function Landing() {
           </nav>
           <section aria-labelledby="footer-contact">
             <h2 id="footer-contact">Contato</h2>
-            <a href={whatsapp('Olá! Vim pelo site da TF Barber Truck.')} target="_blank" rel="noreferrer">WhatsApp · (81) 99965-3289</a>
+            <a className="landing-social-link" href={whatsapp('Olá! Vim pelo site da TF Barber Truck.')}
+              target="_blank" rel="noreferrer" aria-label="WhatsApp (81) 99965-3289">
+              <WhatsAppIcon />
+              <span>(81) 99965-3289</span>
+            </a>
             <InstagramButton placement="footer" />
           </section>
         </div>
