@@ -1,3 +1,4 @@
 export function bookingReference(id: string) {
-  return 'TF-' + id.slice(0, 8).toUpperCase();
+  const number = Number.parseInt(id.slice(0, 8), 16) % 10_000;
+  return String(number).padStart(4, '0');
 }
