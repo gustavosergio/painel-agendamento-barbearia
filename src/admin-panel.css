@@ -120,7 +120,22 @@
 .admin-status[data-status="no_show"] { background: #503018; color: #ffbd85; }
 .admin-status[data-status="confirmed"] { background: #1d422e; color: #a6f1bf; }
 .admin-status[data-status="pending"] { background: #494017; color: #ffe47d; }
-.admin-pending-count { color: #ffe47d; font-weight: 750; }
+.admin-pending-count {
+  display: inline-block;
+  padding: .05rem .4rem;
+  border-radius: 999px;
+  background: #a51e32;
+  color: #fff;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .admin-pending-count { animation: admin-pending-pulse 1.5s ease-in-out infinite; }
+}
+@keyframes admin-pending-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 #f35c70b3; }
+  70% { box-shadow: 0 0 0 5px #f35c7000; }
+}
 .admin-booking-action {
   border: 1px solid var(--action-border, #a88453);
   border-radius: .5rem;
