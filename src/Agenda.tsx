@@ -125,27 +125,29 @@ function BookingForm({ today, lastDay, closedDates, services }: { today: string;
     <form className="grid gap-4 sm:gap-5" onSubmit={submit}>
       <div className="card-header"><h2>Agende seu horário</h2><p className="caption">Escolha um serviço e reserve em poucos passos.</p></div>
       <div className="grid gap-3 min-[461px]:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <label>Serviço
-          <select name="service" value={selectedService?.name ?? ''} onChange={event => {
-            clearAvailability();
-            setService(event.target.value);
-          }} disabled={submitting}>
-            {!selectedService && <option value="" disabled>Escolha outro serviço</option>}
-            {services.filter(item => !item.requiresService).map(({ name, price, channel }) => <option key={name} value={name}>{name} · {money.format(price)}{channel === 'whatsapp' ? ' · WhatsApp' : ''}</option>)}
-          </select>
+        <div className="grid content-start gap-2">
+          <label>Serviço
+            <select name="service" value={selectedService?.name ?? ''} onChange={event => {
+              clearAvailability();
+              setService(event.target.value);
+            }} disabled={submitting}>
+              {!selectedService && <option value="" disabled>Escolha outro serviço</option>}
+              {services.filter(item => !item.requiresService).map(({ name, price, channel }) => <option key={name} value={name}>{name} · {money.format(price)}{channel === 'whatsapp' ? ' · WhatsApp' : ''}</option>)}
+            </select>
+          </label>
+          {eyebrowService && <label className="booking-add-service">
+            <input type="checkbox" checked={eyebrowSelected} disabled={submitting}
+              onChange={event => setEyebrowSelected(event.target.checked)} />
+            Incluir {eyebrowService.name.toLowerCase()} · {money.format(eyebrowService.price)}
+          </label>}
           {selectedService?.note && <span className="caption">{selectedService.note}</span>}
           {selectedService && <span className="caption">Duração {serviceDuration(selectedService.duration)}</span>}
           {!selectedService && service && <span className="caption">{service === eyebrowService?.name
             ? 'Escolha outro serviço para agendar a sobrancelha junto.'
             : 'O serviço do link está indisponível. Escolha uma das opções.'}</span>}
-        </label>
+        </div>
         {!viaWhatsApp && <BookingCalendar day={day} today={today} lastDay={lastDay} closedDates={closedDates} disabled={submitting} onChange={changeDay} />}
       </div>
-      {eyebrowService && <label className="booking-add-service">
-        <input type="checkbox" checked={eyebrowSelected} disabled={submitting}
-          onChange={event => setEyebrowSelected(event.target.checked)} />
-        Incluir {eyebrowService.name.toLowerCase()} · {money.format(eyebrowService.price)}
-      </label>}
       {viaWhatsApp ? <div className="receipt grid gap-3">
         <p>Agende o Platinado pelo WhatsApp da barbearia.</p>
         {eyebrow && price !== undefined && <EyebrowSummary eyebrowPrice={eyebrow.price} price={price} />}
