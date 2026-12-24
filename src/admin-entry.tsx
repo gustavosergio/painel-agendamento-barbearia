@@ -259,6 +259,7 @@ function AdminPanel({ initialDay, services, schedule }: { initialDay: string; se
   const [confirmation, setConfirmation] = useState<BookingConfirmation>();
   const [revision, setRevision] = useState(0);
   const latest = useRef<string | null | undefined>(undefined);
+  const viewingPending = useRef(false);
   const inView = rows.filter((row) => row.day >= start && row.day <= end);
 
   function report(reason: unknown) {
@@ -289,7 +290,7 @@ function AdminPanel({ initialDay, services, schedule }: { initialDay: string; se
           controller.signal,
         );
         if (controller.signal.aborted) return;
-        if (latest.current !== undefined && data.latest && data.latest !== latest.current) setNotice(true);
+        if (!viewingPending.current && latest.current !== undefined && data.latest && data.latest !== latest.current) setNotice(true);
         latest.current = data.latest;
         setRows(data.rows);
         setPending(data.pending);
@@ -333,6 +334,7 @@ function AdminPanel({ initialDay, services, schedule }: { initialDay: string; se
         setAccess('login');
         latest.current = undefined;
         setNotice(false);
+        viewingPending.current = false;
         setSection('agenda');
       } else {
         if (data.action === 'avatar') setAvatar(data.avatar ? '/api/admin?avatar=1&v=' + Date.now() : null);
@@ -405,6 +407,8 @@ function AdminPanel({ initialDay, services, schedule }: { initialDay: string; se
           {(Object.keys(sections) as Section[]).map((key) => (
             <button key={key} type="button" aria-current={section === key ? 'page' : undefined}
               onClick={() => {
+                viewingPending.current = key === 'pending';
+                if (viewingPending.current) setNotice(false);
                 setSection(key);
                 setFeedback('');
                 setEditing(undefined);
