@@ -43,17 +43,18 @@ async function available(day, store) {
     (day > currentDay || time > currentTime) && !occupied.has(time));
 }
 function clean(value, max) { return typeof value === 'string' ? value.trim().replace(/\s+/g, ' ').slice(0, max) : ''; }
-export function bookingDetails(body) {
+export function bookingDetails(body, { optionalPhone = false } = {}) {
   const { day, time } = body;
   const name = clean(body.name, 90);
   const phone = clean(body.phone, 30);
   const service = clean(body.service, 80);
   const selected = services.find(item => item.name === service);
   const digits = phone.replace(/\D/g, '');
-  if (!name || !/^\+?[\d() .-]+$/.test(phone) || !/^(55)?[1-9]\d{9,10}$/.test(digits) || !selected) {
+  const validPhone = /^\+?[\d() .-]+$/.test(phone) && /^(55)?[1-9]\d{9,10}$/.test(digits);
+  if (!name || !selected || (!validPhone && !(optionalPhone && !phone))) {
     fail(400, 'Confira o nome, o telefone e o serviço.');
   }
-  return { day, time, name, phone: digits.length <= 11 ? '55' + digits : digits, service, price: selected.price };
+  return { day, time, name, phone: digits && digits.length <= 11 ? '55' + digits : digits, service, price: selected.price };
 }
 async function reserve(body, store) {
   const booking = bookingDetails(body);

@@ -34,13 +34,14 @@ export const store = {
     return (await sql`SELECT time FROM tf_agenda.bookings WHERE day = ${day}
       AND status <> 'cancelled'`).map(row => row.time);
   },
-  async reserve({ day, time, name, phone, service }, status = 'pending') {
+  async reserve({ day, time, name, phone, service, price }, status = 'pending') {
     const sql = await connect();
     const id = randomUUID();
-    const rows = await sql`INSERT INTO tf_agenda.bookings (id, day, time, name, phone, service, status, source)
-      VALUES (${id}, ${day}, ${time}, ${name}, ${phone}, ${service}, ${status}, ${status === 'pending' ? 'site' : 'admin'})
+    const rows = await sql`INSERT INTO tf_agenda.bookings (id, day, time, name, phone, service, status, source, price_cents)
+      VALUES (${id}, ${day}, ${time}, ${name}, ${phone}, ${service}, ${status}, ${status === 'pending' ? 'site' : 'admin'}, ${Math.round(price * 100)})
       ON CONFLICT DO NOTHING RETURNING id`;
     if (rows.length) return id;
+    if (!phone) return null;
     const [duplicate] = await sql`SELECT 1 FROM tf_agenda.bookings WHERE phone = ${phone} AND status IN ('pending','confirmed')`;
     if (duplicate) throw Object.assign(new Error('Já existe um agendamento ativo para este telefone.'), {status:409});
     return null;

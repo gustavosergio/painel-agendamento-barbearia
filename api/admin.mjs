@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { bookingDetails, fail, parseDay, slots } from '../agenda.mjs';
+import { bookingDetails, fail, parseDay, services, slots, today } from '../agenda.mjs';
 import { connect, store } from '../agenda-store.mjs';
 
 const cookieName = 'tf_admin';
@@ -36,9 +36,23 @@ function slot(day, time) {
 
 async function update(body) {
   const sql = await connect();
+  if (body.action === 'avatar') {
+    if (body.avatar === null) {
+      await sql`DELETE FROM tf_agenda.admin_profiles WHERE user_id=${process.env.ADMIN_USER_ID}`;
+    } else {
+      const avatar = body.avatar;
+      if (typeof avatar !== 'string' || avatar.length > 180000 ||
+          !/^data:image\/jpeg;base64,\/9j\/[a-z0-9+/]+={0,2}$/i.test(avatar)) {
+        fail(400, 'Envie uma foto JPEG válida.');
+      }
+      await sql`INSERT INTO tf_agenda.admin_profiles (user_id,avatar)
+        VALUES (${process.env.ADMIN_USER_ID},${avatar}) ON CONFLICT (user_id) DO UPDATE SET avatar=EXCLUDED.avatar`;
+    }
+    return;
+  }
   if (body.action === 'create') {
     slot(body.day, body.time);
-    const code = await store.reserve(bookingDetails(body), 'confirmed');
+    const code = await store.reserve(bookingDetails(body, { optionalPhone: true }), 'confirmed');
     if (!code) fail(409, 'Horário ocupado ou bloqueado.');
     return;
   }
@@ -64,11 +78,23 @@ async function update(body) {
   } else if (body.action === 'unblock') {
     rows = await sql`UPDATE tf_agenda.bookings SET status='cancelled'
       WHERE block_group=${body.id} AND status='blocked' RETURNING id`;
-  } else if (body.action === 'status' && ['confirmed','completed','no_show','cancelled'].includes(body.status)) {
+  } else if (body.action === 'status' && body.status === 'completed') {
+    rows = await sql.begin(async transaction => {
+      const [booking] = await transaction`SELECT day,service,price_cents FROM tf_agenda.bookings
+        WHERE id=${body.id} AND status IN ('pending','confirmed') FOR UPDATE`;
+      if (!booking) return [];
+      if (booking.day > today()) fail(409, 'Só é possível concluir no dia do atendimento ou depois.');
+      const price = services.find(service => service.name === booking.service)?.price;
+      const received = booking.price_cents ?? (price == null ? null : Math.round(price * 100));
+      if (received == null) fail(409, 'Este serviço não tem valor cadastrado.');
+      return transaction`UPDATE tf_agenda.bookings SET status='completed',received_cents=${received}
+        WHERE id=${body.id} RETURNING id`;
+    });
+  } else if (body.action === 'status' && ['confirmed','no_show','cancelled'].includes(body.status)) {
     rows = await sql`UPDATE tf_agenda.bookings SET status=${body.status}
       WHERE id=${body.id} AND (
         (status='pending' AND ${body.status} IN ('confirmed','cancelled'))
-        OR (status='confirmed' AND ${body.status} IN ('completed','no_show','cancelled'))
+        OR (status='confirmed' AND ${body.status} IN ('no_show','cancelled'))
       ) RETURNING id`;
   } else fail(400, 'Ação inválida.');
   if (!rows.length) fail(409, 'Atendimento alterado ou indisponível.');
@@ -83,7 +109,9 @@ export default {
       if (request.method === 'POST') {
         if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type') || '')) fail(415, 'Envie dados em JSON.');
         let body;
-        try { body = await request.json(); } catch { fail(400, 'Dados inválidos.'); }
+        const raw = await request.text();
+        if (raw.length > 185000) fail(413, 'Dados grandes demais.');
+        try { body = JSON.parse(raw); } catch { fail(400, 'Dados inválidos.'); }
         if (!body || typeof body !== 'object' || Array.isArray(body)) fail(400, 'Dados inválidos.');
         if (body.action === 'logout') return reply({ ok: true }, 200, { 'Set-Cookie': cookie('', 0) });
         if (body.action === 'login') {
@@ -109,15 +137,27 @@ export default {
       if (request.method !== 'GET') fail(405, 'Método inválido.');
       await requireAdmin(request);
       const params = new URL(request.url).searchParams;
+      if (params.get('avatar') === '1') {
+        const sql = await connect();
+        const [profile] = await sql`SELECT avatar FROM tf_agenda.admin_profiles WHERE user_id=${process.env.ADMIN_USER_ID}`;
+        if (!profile) fail(404, 'Foto não cadastrada.');
+        const bytes = Buffer.from(profile.avatar.slice('data:image/jpeg;base64,'.length), 'base64');
+        return new Response(bytes, { headers: {
+          'Content-Type': 'image/jpeg', 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff'
+        } });
+      }
       const start = params.get('start');
       const end = params.get('end');
       const days = (parseDay(end) - parseDay(start)) / 86400000;
       if (days < 0 || days > 31) fail(400, 'Escolha um período de até 32 dias.');
       const sql = await connect();
-      const rows = await sql`SELECT id,day,time,name,phone,service,status,block_group FROM tf_agenda.bookings
+      const rows = await sql`SELECT id,day,time,name,phone,service,status,block_group,received_cents FROM tf_agenda.bookings
         WHERE day BETWEEN ${start} AND ${end} ORDER BY day,time,created_at`;
       const latest = await sql`SELECT id FROM tf_agenda.bookings WHERE source='site' ORDER BY created_at DESC,id DESC LIMIT 1`;
-      return reply({ rows, latest: latest[0]?.id ?? null });
+      const [profile] = params.get('profile') === '1'
+        ? await sql`SELECT 1 FROM tf_agenda.admin_profiles WHERE user_id=${process.env.ADMIN_USER_ID}`
+        : [];
+      return reply({ rows, latest: latest[0]?.id ?? null, ...(params.get('profile') === '1' && { hasAvatar: Boolean(profile) }) });
     } catch (error) {
       if (error.code === '23505') return reply({ error: 'Horário ocupado, bloqueado ou telefone com reserva ativa.' }, 409);
       if (!error.status) console.error('Falha no painel:', error.code || error.name);
