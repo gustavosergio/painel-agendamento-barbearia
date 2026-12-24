@@ -13,6 +13,7 @@ import './admin-panel.css';
 
 type Row = {
   id: string;
+  booking_number: string | null;
   day: string;
   time: string;
   name: string;
@@ -308,7 +309,7 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: Se
                     <span className="admin-status" data-status={row.status}>{labels[row.status]}</span>
                   </div>
                   {row.phone && <p className="admin-muted">+{row.phone}</p>}
-                  <p className="admin-muted">Código da reserva <strong>{bookingReference(row.id)}</strong></p>
+                  {row.booking_number != null && <p className="admin-muted">Código da reserva <strong>{bookingReference(row.booking_number)}</strong></p>}
                   <div className="flex flex-wrap gap-2">
                     {row.phone && <a className={button} href={whatsapp('', row.phone)} target="_blank" rel="noreferrer">
                       WhatsApp

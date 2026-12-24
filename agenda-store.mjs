@@ -39,10 +39,14 @@ export const store = {
     const id = randomUUID();
     const total = Math.round((price + (eyebrowPrice ?? 0)) * 100);
     const eyebrowCents = eyebrowPrice == null ? null : Math.round(eyebrowPrice * 100);
-    const rows = await sql`INSERT INTO tf_agenda.bookings (id, day, time, name, phone, service, status, source, price_cents, eyebrow_price_cents)
-      VALUES (${id}, ${day}, ${time}, ${name}, ${phone}, ${service}, ${status}, ${status === 'pending' ? 'site' : 'admin'}, ${total}, ${eyebrowCents})
-      ON CONFLICT DO NOTHING RETURNING id`;
-    if (rows.length) return id;
+    try {
+      const [row] = await sql`INSERT INTO tf_agenda.bookings (id, day, time, name, phone, service, status, source, price_cents, eyebrow_price_cents)
+        VALUES (${id}, ${day}, ${time}, ${name}, ${phone}, ${service}, ${status}, ${status === 'pending' ? 'site' : 'admin'}, ${total}, ${eyebrowCents})
+        RETURNING booking_number`;
+      return row.booking_number;
+    } catch (error) {
+      if (error.code !== '23505') throw error;
+    }
     if (!phone) return null;
     const [duplicate] = await sql`SELECT 1 FROM tf_agenda.bookings WHERE phone = ${phone} AND status IN ('pending','confirmed')`;
     if (duplicate) throw Object.assign(new Error('Já existe um agendamento ativo para este telefone.'), {status:409});

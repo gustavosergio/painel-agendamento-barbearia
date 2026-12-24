@@ -35,8 +35,8 @@ const localStore = {
   reserve({ day, time, name, phone, service, eyebrowPrice }) {
     try {
       const code = randomUUID();
-      insert.run(day, time, name, phone, service, code, eyebrowPrice == null ? null : Math.round(eyebrowPrice * 100));
-      return code;
+      const result = insert.run(day, time, name, phone, service, code, eyebrowPrice == null ? null : Math.round(eyebrowPrice * 100));
+      return String(result.lastInsertRowid);
     } catch (error) {
       if (error.errcode === 2067) return false;
       throw error;
