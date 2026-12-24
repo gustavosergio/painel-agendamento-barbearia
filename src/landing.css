@@ -173,7 +173,7 @@
 .services-selector .test-summary { padding: clamp(16px, 2.5vw, 24px); gap: 12px; }
 .services-selector .test-summary h2 { font-size: 1.8rem; }
 @media (min-width: 761px) {
-  .services-list #prices { grid-template-rows: minmax(min-content, 5fr) minmax(min-content, 3fr); }
+  .services-list #prices:has(.price-group + .price-group) { grid-template-rows: minmax(min-content, 5fr) minmax(min-content, 3fr); }
   .services-list .price-group { display: grid; grid-template-rows: auto 1fr; }
   .services-list .price-group ul { display: grid; grid-auto-rows: minmax(min-content, 1fr); }
   .services-list .price-group li { display: grid; }

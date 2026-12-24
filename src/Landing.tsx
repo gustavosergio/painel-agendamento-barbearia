@@ -53,7 +53,7 @@ function PriceList({
     <section className="price-group">
       <h3>{title}</h3>
       <ul className="m-0 list-none p-0">
-        {services.map(({ name, price }) => {
+        {services.map(({ name, price, note }) => {
           const label = maintenance
             ? name.replace(/^Manutenção de /, '').replace(/^./, (letter) => letter.toUpperCase())
             : name;
@@ -63,7 +63,7 @@ function PriceList({
                 className="flex min-h-11 items-center justify-between gap-3"
                 href={'/agendar?servico=' + encodeURIComponent(name)}
               >
-                {label}
+                <span>{label}{note && <small className="block text-[#ddc8b3]">{note}</small>}</span>
                 <strong className="price-amount">{money.format(price)}</strong>
               </a>
             </li>
@@ -88,7 +88,7 @@ function Services() {
                 title="Corte e barba"
                 services={info.services.filter((service) => !isMaintenance(service))}
               />
-              <PriceList title="Manutenção" services={info.services.filter(isMaintenance)} maintenance />
+              {info.services.some(isMaintenance) && <PriceList title="Manutenção" services={info.services.filter(isMaintenance)} maintenance />}
             </>
           ) : (
             <p>{error ? 'Os preços estão indisponíveis no momento.' : 'Carregando preços…'}</p>
@@ -186,6 +186,8 @@ export function Landing() {
               </address>
               <p>
                 Segunda a sexta, 10h–19h
+                <br />
+                Último agendamento nos dias úteis às 18h30
                 <br />
                 Sábado, 9h–16h
               </p>

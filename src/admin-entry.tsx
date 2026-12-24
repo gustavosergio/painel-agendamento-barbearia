@@ -5,7 +5,7 @@ import { ProfilePhotoCrop } from './ProfilePhotoCrop';
 import { PhoneInput } from './PhoneInput';
 import { CustomerNameInput } from './CustomerNameInput';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { useInfo } from './agenda-api';
+import { availableServices, useInfo, type Service } from './agenda-api';
 import { PrivacyFooter, whatsapp } from './PrivacyLinks';
 import './style.css';
 import './admin-panel.css';
@@ -74,7 +74,7 @@ async function api<T>(query = '', data?: Record<string, unknown>, signal?: Abort
   return payload;
 }
 
-function AdminPanel({ initialDay, services }: { initialDay: string; services: { name: string }[] }) {
+function AdminPanel({ initialDay, services }: { initialDay: string; services: Service[] }) {
   const [access, setAccess] = useState<'checking' | 'login' | 'ready'>('checking');
   const [section, setSection] = useState<Section>('agenda');
   const [avatar, setAvatar] = useState<string | null>(null);
@@ -84,6 +84,8 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
   const [feedback, setFeedback] = useState('');
   const [loadedRange, setLoadedRange] = useState('');
   const [day, setDay] = useState(initialDay);
+  const [createDay, setCreateDay] = useState(initialDay);
+  const [createService, setCreateService] = useState(services[0]?.name ?? '');
   const [period, setPeriod] = useState<Period>('day');
   const { start, end } = range(day, period);
   const [rows, setRows] = useState<Row[]>([]);
@@ -186,7 +188,11 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
       void send({ ...Object.fromEntries(new FormData(form)), action, ...extra }).then((saved) => {
         if (saved && (action === 'create' || action === 'block')) {
           form.reset();
-          if (action === 'create') setPhone('');
+          if (action === 'create') {
+            setPhone('');
+            setCreateDay(day);
+            setCreateService(services[0]?.name ?? '');
+          }
           setFeedback(action === 'create' ? 'Atendimento salvo.' : 'Bloqueio registrado.');
         }
       });
@@ -210,6 +216,8 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
   }
   const loading = loadedRange !== start + end;
   const photo = avatar ? <img src={avatar} alt="Foto de perfil" /> : <span aria-hidden="true">{username[0]?.toUpperCase() || '—'}</span>;
+  const createCatalog = availableServices(services, createDay);
+  const selectedCreateService = createCatalog.find(service => service.name === createService);
 
   return (
     <main className="admin-dashboard">
@@ -222,6 +230,10 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
                 setSection(key);
                 setFeedback('');
                 setEditing(undefined);
+                if (key === 'create' && section !== 'create') {
+                  setCreateDay(day);
+                  setCreateService(services[0]?.name ?? '');
+                }
                 if (key !== 'create') setPhone('');
                 if (key !== 'profile') {
                   setDraftPhoto(null);
@@ -362,16 +374,18 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
               </label>
               <label>
                 Serviço
-                <select name="service" required>
-                  {services.map(({ name }) => (
+                <select name="service" required value={selectedCreateService?.name ?? ''} onChange={event => setCreateService(event.target.value)}>
+                  {!selectedCreateService && <option value="" disabled>Escolha outro serviço</option>}
+                  {createCatalog.map(({ name }) => (
                     <option key={name}>{name}</option>
                   ))}
                 </select>
+                {selectedCreateService?.note && <span className="admin-muted">{selectedCreateService.note}</span>}
               </label>
               <div className="grid grid-cols-2 gap-2">
                 <label>
                   Data
-                  <input type="date" name="day" defaultValue={day} key={day} required />
+                  <input type="date" name="day" value={createDay} onChange={event => setCreateDay(event.target.value)} required />
                 </label>
                 <label>
                   Horário

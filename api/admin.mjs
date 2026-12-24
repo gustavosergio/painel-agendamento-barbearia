@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { bookingDetails, fail, parseDay, services, slots, today } from '../agenda.mjs';
+import { bookingDetails, fail, parseDay, services, servicesForDay, slots, today } from '../agenda.mjs';
 import { connect, store } from '../agenda-store.mjs';
 
 const cookieName = 'tf_admin';
@@ -73,8 +73,14 @@ async function update(body) {
   let rows;
   if (body.action === 'move') {
     slot(body.day, body.time);
+    const retired = services.filter(service => !servicesForDay(body.day).includes(service)).map(service => service.name);
+    const filter = retired.length ? sql`AND service NOT IN ${sql(retired)}` : sql``;
     rows = await sql`UPDATE tf_agenda.bookings SET day=${body.day}, time=${body.time}
-      WHERE id=${body.id} AND status IN ('pending','confirmed') RETURNING id`;
+      WHERE id=${body.id} AND status IN ('pending','confirmed') ${filter} RETURNING id`;
+    if (!rows.length && retired.length) {
+      const [booking] = await sql`SELECT service FROM tf_agenda.bookings WHERE id=${body.id} AND status IN ('pending','confirmed')`;
+      if (booking && retired.includes(booking.service)) fail(400, 'O serviço de manutenção está indisponível para esta data.');
+    }
   } else if (body.action === 'unblock') {
     rows = await sql`UPDATE tf_agenda.bookings SET status='cancelled'
       WHERE block_group=${body.id} AND status='blocked' RETURNING id`;

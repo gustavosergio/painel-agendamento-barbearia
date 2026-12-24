@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { money, type Service } from './agenda-api';
 import { ServiceFace, type FaceArea } from './ServiceFace';
+import { whatsapp } from './PrivacyLinks';
 import './service-test.css';
 
 const initialSelection: Record<FaceArea, boolean> = {
@@ -16,8 +17,6 @@ function toggle(current: typeof initialSelection, area: FaceArea): typeof initia
     return { ...current, maintenance: !current.maintenance, bleach: false, brow: false };
   }
   if ((area === 'brow' || area === 'bleach') && current.maintenance) return current;
-  if (area === 'bleach') return { ...current, bleach: !current.bleach, hair: false };
-  if (area === 'hair') return { ...current, hair: !current.hair && !current.bleach, bleach: false };
   return { ...current, [area]: !current[area] };
 }
 
@@ -73,6 +72,7 @@ export function ServiceSelector({
       <section className="test-stage" aria-label="Seletor visual de serviços">
         <ServiceFace
           selected={selected}
+          showMaintenance={services?.some(item => item.name === 'Manutenção de corte') ?? false}
           onToggle={(area) => setSelected((current) => toggle(current, area))}
         />
       </section>
@@ -112,7 +112,9 @@ export function ServiceSelector({
               {summary.browOnSite && <p className="test-note">Sobrancelha paga no local</p>}
               {summary.multiple && (
                 <p className="test-note">
-                  A agenda recebe um serviço por vez. Desmarque Barba ou Platinado para continuar.
+                  Para combinar esses serviços no mesmo atendimento, fale com a barbearia pelo <a className="underline"
+                    href={whatsapp('Olá! Quero agendar ' + summary.items.map(item => item.name).join(' + ') + '.')}
+                    target="_blank" rel="noreferrer">WhatsApp</a>.
                 </p>
               )}
             </>
@@ -131,7 +133,7 @@ export function ServiceSelector({
             Agendar
           </button>
         )}
-        {selected.bleach && <p className="test-premise">Nesta seleção, o platinado substitui o corte.</p>}
+        {selected.bleach && <p className="test-premise">{services?.find(item => item.name === 'Platinado')?.note}</p>}
       </section>
     </div>
   );

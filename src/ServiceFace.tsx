@@ -4,6 +4,7 @@ export type FaceArea = 'hair' | 'beard' | 'brow' | 'bleach' | 'maintenance';
 
 type FaceProps = {
   selected: Record<FaceArea, boolean>;
+  showMaintenance: boolean;
   onToggle: (area: FaceArea) => void;
 };
 
@@ -29,7 +30,7 @@ function Target({ label, position, pressed, disabled, onClick, children }: {
   );
 }
 
-export function ServiceFace({ selected, onToggle }: FaceProps) {
+export function ServiceFace({ selected, showMaintenance, onToggle }: FaceProps) {
   const { hair, beard, brow, bleach, maintenance } = selected;
   return (
     <div className="face-canvas" aria-label="Áreas do rosto e modos de serviço" role="group">
@@ -81,12 +82,12 @@ export function ServiceFace({ selected, onToggle }: FaceProps) {
           <path d="M5 14h6m-3-3v6m30 10v8m-4-4h8" />
         </svg>
       </Target>
-      <Target label="Manutenção" position="maintenance" pressed={maintenance} onClick={() => onToggle('maintenance')}>
+      {showMaintenance && <Target label="Manutenção" position="maintenance" pressed={maintenance} onClick={() => onToggle('maintenance')}>
         <svg viewBox="0 0 44 44" className="face-tool" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
           <path d="M12 11v6m5-8v8m5-9v9m5-8v8m5-6v6M10 17h24v5H10Zm3 5 3 13h12l3-13m-12 5h6m-5 8v4m4-4v4" />
         </svg>
-      </Target>
-      <Target label="Cabelo" position="hair" pressed={hair || bleach} onClick={() => onToggle('hair')} />
+      </Target>}
+      <Target label="Cabelo" position="hair" pressed={hair} onClick={() => onToggle('hair')} />
       <Target label="Sobrancelha" position="brow" pressed={brow} disabled={maintenance} onClick={() => onToggle('brow')} />
       <Target label="Bigode" position="mustache" pressed={beard} onClick={() => onToggle('beard')} />
       <Target label="Barba" position="beard" pressed={beard} onClick={() => onToggle('beard')} />

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { AgendaError, book, errorMessage, getSlots, money, useInfo, type Receipt, type Service } from './agenda-api';
+import { AgendaError, availableServices, book, errorMessage, getSlots, money, useInfo, type Receipt, type Service } from './agenda-api';
 import { InstagramButton, WhatsAppButton } from './SocialLinks';
 import { BookingCalendar } from './BookingCalendar';
 import { PrivacyFooter, whatsapp } from './PrivacyLinks';
@@ -47,7 +47,9 @@ function BookingForm({ today, lastDay, services }: { today: string; lastDay: str
   const [service, setService] = useState(services.find(item => item.name === suggestedService)?.name ?? services[0]?.name ?? '');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const price = services.find(item => item.name === service)?.price;
+  const catalog = availableServices(services, day);
+  const selectedService = catalog.find(item => item.name === service);
+  const price = selectedService?.price;
   const date = new Date(day + 'T12:00:00Z');
   const past = !!day && day < today;
   const closed = date.getUTCDay() === 0;
@@ -112,9 +114,12 @@ function BookingForm({ today, lastDay, services }: { today: string; lastDay: str
       <div className="card-header"><h2>Agende seu horário</h2><p className="caption">Escolha um serviço e reserve em poucos passos.</p></div>
       <div className="grid gap-3 min-[461px]:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <label>Serviço
-          <select name="service" value={service} onChange={event => setService(event.target.value)} disabled={submitting}>
-            {services.map(({ name, price }) => <option key={name} value={name}>{name} · {money.format(price)}</option>)}
+          <select name="service" value={selectedService?.name ?? ''} onChange={event => setService(event.target.value)} disabled={submitting}>
+            {!selectedService && <option value="" disabled>Escolha outro serviço</option>}
+            {catalog.map(({ name, price }) => <option key={name} value={name}>{name} · {money.format(price)}</option>)}
           </select>
+          {selectedService?.note && <span className="caption">{selectedService.note}</span>}
+          {!selectedService && service && <span className="caption">Este serviço está indisponível para a data selecionada.</span>}
         </label>
         <BookingCalendar day={day} today={today} lastDay={lastDay} disabled={submitting} onChange={changeDay} />
       </div>
@@ -186,7 +191,7 @@ export function Agenda() {
               <dt>Horário de atendimento</dt>
               <dd>
                 <ul className="grid gap-2">
-                  <li>Segunda a sexta <strong className="block text-[#efc587]">10h às 19h</strong></li>
+                  <li>Segunda a sexta <strong className="block text-[#efc587]">10h às 19h</strong><small>Último horário às 18h30</small></li>
                   <li>Sábado <strong className="block text-[#efc587]">9h às 16h</strong></li>
                   <li className="text-[#c4b6a5]">Domingo fechado</li>
                 </ul>
