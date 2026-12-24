@@ -20,18 +20,25 @@ export function WhatsAppButton() {
   );
 }
 
-export function InstagramButton() {
+export function InstagramButton({ placement }: { placement?: 'nav' | 'footer' }) {
   return (
     <a
-      className="instagram-follow inline-flex items-center gap-3 rounded-sm"
+      className={placement ? 'landing-instagram landing-instagram-' + placement : 'instagram-follow inline-flex items-center gap-3 rounded-sm'}
       href={`https://www.instagram.com/${instagramHandle}/`}
       target="_blank"
       rel="noopener noreferrer"
     >
-      <span className="instagram-follow-label">
-        Nos siga no Instagram <strong>@{instagramHandle}</strong>
-      </span>
-      <span aria-hidden="true">↗</span>
+      {placement ? <>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="5" />
+          <circle cx="12" cy="12" r="4" />
+          <circle cx="17.4" cy="6.8" r="1" fill="currentColor" stroke="none" />
+        </svg>
+        <span>{placement === 'nav' ? 'Nos siga no Instagram' : '@' + instagramHandle}</span>
+      </> : <>
+        <span className="instagram-follow-label">Nos siga no Instagram <strong>@{instagramHandle}</strong></span>
+        <span aria-hidden="true">↗</span>
+      </>}
     </a>
   );
 }

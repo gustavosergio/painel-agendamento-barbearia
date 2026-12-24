@@ -112,6 +112,7 @@ export function Landing() {
             </span>
           </a>
           <nav className="site-nav flex items-center" aria-label="Navegação">
+            <InstagramButton placement="nav" />
             <a href="#servicos"><span aria-hidden="true">✂️</span> Serviços</a>
             <a href="#local"><span aria-hidden="true">📍</span> Localização</a>
             <a className="nav-book" href="/agendar">
@@ -209,13 +210,27 @@ export function Landing() {
           </div>
         </section>
       </main>
-      <footer className="wrap footer landing-footer">
-        <PrivacyFooter />
-        <div className="footer-actions">
-          <InstagramButton />
-          <a className="action" href="/agendar">
-            Agendar horário <span aria-hidden="true">↗</span>
-          </a>
+      <footer className="landing-footer">
+        <div className="wrap landing-footer-grid">
+          <div className="landing-footer-brand">
+            <a href="/" aria-label="TF Barber Truck, início"><img src="/logo-tf.png" width="84" height="84" alt="" loading="lazy" /></a>
+            <p>Estilo e elegância em cada corte!</p>
+          </div>
+          <nav aria-label="Navegação do rodapé">
+            <h2>Navegar</h2>
+            <a href="/">Início</a>
+            <a href="#servicos">Serviços</a>
+            <a href="#local">Localização</a>
+            <a href="/agendar">Agendar horário</a>
+          </nav>
+          <section aria-labelledby="footer-contact">
+            <h2 id="footer-contact">Contato</h2>
+            <a href={whatsapp('Olá! Vim pelo site da TF Barber Truck.')} target="_blank" rel="noreferrer">WhatsApp · (81) 99965-3289</a>
+            <InstagramButton placement="footer" />
+          </section>
+        </div>
+        <div className="landing-footer-legal">
+          <div className="wrap"><PrivacyFooter /></div>
         </div>
       </footer>
       <WhatsAppButton />
