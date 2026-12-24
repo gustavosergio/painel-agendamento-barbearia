@@ -128,7 +128,13 @@ function BookingConfirmationDialog({ request, onDismiss, onConfirm }: {
   );
 }
 
-const financeColors = ['#efc587', '#80c9a5', '#82b9f4', '#e6a3ba', '#b8a4ec', '#ef9d69', '#d5d88d', '#78c8ca'];
+const financeColors = new Map([
+  ['Corte', '#003bb2'],
+  ['Barba', '#22c32d'],
+  ['Barba e corte', '#930b0b'],
+  ['Sobrancelha', '#efc587'],
+]);
+const financeOtherColors = ['#b8a4ec', '#78c8ca', '#ef9d69', '#e6a3ba', '#d5d88d'];
 const percentage = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDigits: 1 });
 
 function FinanceBreakdown({ entries, total }: {
@@ -136,11 +142,13 @@ function FinanceBreakdown({ entries, total }: {
   total: number;
 }) {
   let offset = 0;
-  const slices = [...entries].sort((a, b) => b[1].cents - a[1].cents).map(([service, entry], index) => {
+  let otherColorIndex = 0;
+  const slices = [...entries].sort((a, b) => b[1].cents - a[1].cents).map(([service, entry]) => {
     const share = total > 0 ? entry.cents / total : 0;
     const start = offset;
     offset += share * 100;
-    return { service, ...entry, share, start, end: offset, color: financeColors[index % financeColors.length] };
+    const color = financeColors.get(service) ?? financeOtherColors[otherColorIndex++ % financeOtherColors.length];
+    return { service, ...entry, share, start, end: offset, color };
   });
   const gradient = slices.filter(slice => slice.share > 0)
     .map(slice => `${slice.color} ${slice.start}% ${slice.end}%`).join(', ');
@@ -365,6 +373,7 @@ function AdminPanel({ initialDay, services, schedule }: { initialDay: string; se
 
   const appointments = inView.filter((row) => !row.block_group && row.status !== 'blocked');
   const recorded = appointments.filter((row) => row.status === 'completed' && row.received_cents !== null);
+  const withEyebrow = recorded.filter(row => (row.eyebrow_price_cents ?? 0) > 0).length;
   const total = recorded.reduce((sum, row) => sum + (row.received_cents ?? 0), 0);
   const byService = new Map<string, { count: number; cents: number }>();
   function recordService(name: string, cents: number) {
@@ -612,7 +621,14 @@ function AdminPanel({ initialDay, services, schedule }: { initialDay: string; se
 
         </>}
         {section === 'finance' && (loading ? <p role="status">Carregando financeiro…</p> : <section className="grid gap-3" aria-label="Recebimentos">
-          <div className="admin-finance-total"><p>Total registrado</p><strong>{money(total)}</strong><span>{recorded.length} {recorded.length === 1 ? 'atendimento com valor registrado' : 'atendimentos com valor registrado'}</span></div>
+          <div className="admin-finance-metrics">
+            <div className="admin-finance-total"><p>Total registrado</p><strong>{money(total)}</strong><span>{recorded.length} {recorded.length === 1 ? 'atendimento com valor registrado' : 'atendimentos com valor registrado'}</span></div>
+            <div className="admin-finance-total">
+              <p>Inclusão de sobrancelha</p>
+              <strong>{recorded.length ? percentage.format(withEyebrow / recorded.length) : '—'}</strong>
+              <span>{recorded.length ? `${withEyebrow} de ${recorded.length} atendimentos com valor registrado` : 'Nenhum atendimento registrado no período.'}</span>
+            </div>
+          </div>
           {byService.size > 0 && <FinanceBreakdown entries={byService} total={total} />}
           <h2 className="admin-subheading">Recebimentos por atendimento</h2>
           {recorded.length === 0 && <p className={card}>Nenhum recebimento registrado neste período.</p>}

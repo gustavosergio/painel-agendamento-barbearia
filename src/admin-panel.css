@@ -205,6 +205,10 @@
 
 .admin-dashboard button:disabled { opacity: .55; cursor: wait; }
 .admin-dashboard :focus-visible { outline: 2px solid #efc587; outline-offset: 3px; }
+.admin-finance-metrics { display: grid; gap: .75rem; }
+@media (min-width: 550px) {
+  .admin-finance-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .admin-finance-total {
   display: grid;
   gap: .2rem;
