@@ -8,14 +8,14 @@ import { CustomerNameInput } from './CustomerNameInput';
 
 const dateLabel = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'UTC' });
 const shopMap = 'https://www.google.com/maps/search/?api=1&query=TFBarber+Truck+Recife+Rua+Belmiro+Correia+42';
-function ExtraSummary({ extra, price }: { extra: Service; price: number }) {
+function EyebrowSummary({ eyebrow, price }: { eyebrow: Service; price: number }) {
   return <div className="caption">
-    <p>Extra selecionado: Sobrancelha · {money.format(extra.price)}</p>
-    <p><strong>Total estimado com o extra: {money.format(price + extra.price)}</strong></p>
+    <p>{eyebrow.name} · {money.format(eyebrow.price)}</p>
+    <p><strong>Total estimado: {money.format(price + eyebrow.price)}</strong></p>
   </div>;
 }
 
-function Confirmation({ receipt, service, extra }: { receipt: Receipt; service?: Service; extra?: Service }) {
+function Confirmation({ receipt, service, eyebrow }: { receipt: Receipt; service?: Service; eyebrow?: Service }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
   return (
@@ -26,13 +26,13 @@ function Confirmation({ receipt, service, extra }: { receipt: Receipt; service?:
         <p>{dateLabel.format(new Date(receipt.day + 'T12:00:00Z'))} às {receipt.time}</p>
         {service && <p className="caption">Duração {serviceDuration(service.duration)}</p>}
         <p className="caption">{receipt.name}</p>
-        {extra && <ExtraSummary extra={extra} price={receipt.price} />}
+        {eyebrow && <EyebrowSummary eyebrow={eyebrow} price={receipt.price} />}
       </div>
       <p>Envie a mensagem pelo WhatsApp para o Jonas confirmar seu horário.</p>
       <a className="booking-submit rounded-lg text-center font-bold" target="_blank" rel="noreferrer" href={whatsapp(
         'Olá! Quero confirmar meu agendamento na TF Barber Truck.\nNome: ' + receipt.name + '\nServiço: ' + receipt.service +
         '\nData: ' + dateLabel.format(new Date(receipt.day + 'T12:00:00Z')) + '\nHorário: ' + receipt.time + '\nCódigo: ' + receipt.code +
-        (extra ? '\nExtra selecionado: Sobrancelha' : '')
+        (eyebrow ? '\nServiço selecionado também: ' + eyebrow.name : '')
       )}>Enviar confirmação pelo WhatsApp</a>
       <a href="/agendar">Voltar para a agenda</a>
     </section>
@@ -54,7 +54,8 @@ function BookingForm({ today, lastDay, closedDates, services }: { today: string;
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const selectedService = services.find(item => item.name === service);
-  const extra = params.get('extra') === 'sobrancelha' && service !== 'Sobrancelha'
+  const eyebrowSelected = params.get('sobrancelha') === '1' || params.get('extra') === 'sobrancelha';
+  const eyebrow = eyebrowSelected && service !== 'Sobrancelha'
     ? services.find(item => item.name === 'Sobrancelha') : undefined;
   const price = selectedService?.price;
   const date = new Date(day + 'T12:00:00Z');
@@ -115,7 +116,7 @@ function BookingForm({ today, lastDay, closedDates, services }: { today: string;
     }
   }
 
-  if (receipt) return <Confirmation receipt={receipt} service={selectedService} extra={extra} />;
+  if (receipt) return <Confirmation receipt={receipt} service={selectedService} eyebrow={eyebrow} />;
 
   return (
     <form className="grid gap-4 sm:gap-5" onSubmit={submit}>
@@ -155,11 +156,11 @@ function BookingForm({ today, lastDay, closedDates, services }: { today: string;
         <label>Nome<CustomerNameInput value={name} onChange={setName} disabled={submitting} /></label>
         <label>Telefone com DDD<PhoneInput required value={phone} onChange={setPhone} disabled={submitting} /></label>
       </div>
-      {(selectedTime || extra) && price !== undefined && (
+      {(selectedTime || eyebrow) && price !== undefined && (
         <div className="receipt" aria-live="polite">
           <p><strong>{service} · {money.format(price)}</strong></p>
           {selectedTime && <p className="caption">{dateLabel.format(date)} às {selectedTime}</p>}
-          {extra && <ExtraSummary extra={extra} price={price} />}
+          {eyebrow && <EyebrowSummary eyebrow={eyebrow} price={price} />}
           {selectedTime && !canSubmit && !submitting && <p className="caption">Preencha seu nome e telefone com DDD para confirmar.</p>}
         </div>
       )}

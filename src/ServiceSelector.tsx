@@ -45,7 +45,7 @@ function summarize(selected: typeof initialSelection, catalog: Service[]) {
     combo,
     separate,
     booking,
-    browExtra: !!booking && main.length === 1 && brow,
+    withEyebrow: !!booking && main.length === 1 && brow,
     multiple: main.length > 1,
   };
 }
@@ -119,7 +119,7 @@ export function ServiceSelector({
         </div>
         {summary.booking ? (
           <a className="test-book" href={'/agendar?' + new URLSearchParams({
-            servico: summary.booking, ...(summary.browExtra && { extra: 'sobrancelha' }),
+            servico: summary.booking, ...(summary.withEyebrow && { sobrancelha: '1' }),
           })}>
             Agendar <span aria-hidden="true">↗</span>
           </a>
