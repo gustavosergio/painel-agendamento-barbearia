@@ -120,6 +120,21 @@
 .admin-status[data-status="no_show"] { background: #503018; color: #ffbd85; }
 .admin-status[data-status="confirmed"] { background: #1d422e; color: #a6f1bf; }
 .admin-status[data-status="pending"] { background: #494017; color: #ffe47d; }
+.admin-pending-count { color: #ffe47d; font-weight: 750; }
+.admin-booking-action {
+  border: 1px solid var(--action-border, #a88453);
+  border-radius: .5rem;
+  padding: .5rem .85rem;
+  background: var(--action-bg, #372a1c);
+  color: var(--action-text, #ffe1ad);
+  font-size: .875rem;
+  font-weight: 750;
+}
+.admin-booking-action[data-action="confirmed"] { --action-bg: #205237; --action-text: #d3fbe1; --action-border: #569a6d; }
+.admin-booking-action[data-action="cancelled"] { --action-bg: #4c2226; --action-text: #ffb9bf; --action-border: #ae6870; }
+.admin-booking-action[data-action="no_show"] { --action-bg: #503018; --action-text: #ffbd85; --action-border: #bf874e; }
+.admin-booking-action:hover:not(:disabled) { filter: brightness(1.22); }
+.admin-booking-action:focus-visible { outline-color: #f4cb8f; }
 .admin-alert, .admin-feedback { padding: .75rem 1rem; border-radius: .65rem; }
 .admin-alert { background: #4c3027; color: #ffdac9; }
 

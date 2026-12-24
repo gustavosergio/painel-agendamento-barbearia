@@ -40,7 +40,7 @@ const format = (value: string) => dateLabel.format(new Date(value + 'T12:00:00Z'
 const iso = (value: Date) => value.toISOString().slice(0, 10);
 const button = 'rounded-lg border border-[#9e8053] px-3 py-2 text-sm';
 const card = 'admin-card';
-const sections = { agenda: 'Agendamentos', create: 'Marcar horário', finance: 'Financeiro', block: 'Bloquear agenda', profile: 'Perfil' };
+const sections = { agenda: 'Agendamentos', pending: 'Agendamentos pendentes', create: 'Marcar horário', finance: 'Financeiro', block: 'Bloquear agenda', profile: 'Perfil' };
 type Section = keyof typeof sections;
 const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 const money = (cents: number) => currency.format(cents / 100);
@@ -160,6 +160,7 @@ function AdminPanel({ initialDay, services, schedule }: { initialDay: string; se
   const [period, setPeriod] = useState<Period>('day');
   const { start, end } = range(day, period);
   const [rows, setRows] = useState<Row[]>([]);
+  const [pending, setPending] = useState<Row[]>([]);
   const [notice, setNotice] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -172,6 +173,7 @@ function AdminPanel({ initialDay, services, schedule }: { initialDay: string; se
     if (reason instanceof AdminError && [401, 403].includes(reason.status)) {
       setAccess('login');
       setRows([]);
+      setPending([]);
       setAvatar(null);
       setDraftPhoto(null);
       setUsername('');
@@ -189,7 +191,7 @@ function AdminPanel({ initialDay, services, schedule }: { initialDay: string; se
       if (loading) return;
       loading = true;
       try {
-        const data = await api<{ rows: Row[]; latest: string | null; hasAvatar?: boolean; username?: string }>(
+        const data = await api<{ rows: Row[]; pending: Row[]; latest: string | null; hasAvatar?: boolean; username?: string }>(
           '?start=' + start + '&end=' + end + (access === 'checking' ? '&profile=1' : ''),
           undefined,
           controller.signal,
@@ -198,6 +200,7 @@ function AdminPanel({ initialDay, services, schedule }: { initialDay: string; se
         if (latest.current !== undefined && data.latest && data.latest !== latest.current) setNotice(true);
         latest.current = data.latest;
         setRows(data.rows);
+        setPending(data.pending);
         setLoadedRange(start + end);
         if (data.hasAvatar !== undefined) setAvatar(data.hasAvatar ? '/api/admin?avatar=1' : null);
         if (data.username !== undefined) setUsername(data.username);
@@ -230,6 +233,7 @@ function AdminPanel({ initialDay, services, schedule }: { initialDay: string; se
       if (data.action === 'login') setAccess('checking');
       else if (data.action === 'logout') {
         setRows([]);
+        setPending([]);
         setAvatar(null);
         setDraftPhoto(null);
         setUsername('');
@@ -313,7 +317,7 @@ function AdminPanel({ initialDay, services, schedule }: { initialDay: string; se
                 if (key !== 'profile') {
                   setDraftPhoto(null);
                 }
-              }}>{sections[key]}</button>
+              }}>{sections[key]}{key === 'pending' && pending.length > 0 && <span className="admin-pending-count"> ({pending.length})</span>}</button>
           ))}
         </nav>
         <div className="admin-sidebar-links"><a href="/">Voltar ao site</a><button disabled={busy} onClick={() => void send({ action: 'logout' })}>Sair</button></div>
@@ -354,9 +358,11 @@ function AdminPanel({ initialDay, services, schedule }: { initialDay: string; se
           </div>
 
         }
-        {section === 'agenda' && <section className="grid gap-3" aria-label="Atendimentos">
-          {loading ? <p role="status">Carregando atendimentos…</p> : appointments.length === 0 ? <p className={card}>Nenhum atendimento neste período.</p> : null}
-          {appointments
+        {(section === 'agenda' || section === 'pending') && <section className="grid gap-3" aria-label={sections[section]}>
+          {section === 'pending'
+            ? pending.length === 0 && <p className={card}>Nenhum agendamento aguardando confirmação.</p>
+            : loading ? <p role="status">Carregando atendimentos…</p> : appointments.length === 0 && <p className={card}>Nenhum atendimento neste período.</p>}
+          {(section === 'pending' ? pending : appointments)
             .map((row) => {
               const active = row.status === 'confirmed' || row.status === 'pending';
               const price = row.received_cents ?? row.price_cents;
@@ -382,7 +388,9 @@ function AdminPanel({ initialDay, services, schedule }: { initialDay: string; se
                     {active && services.some(service => service.name === row.service) && (
                       <button
                         type="button"
-                        className={button}
+                        className="admin-booking-action"
+                        data-action="move"
+                        disabled={busy}
                         onClick={() => setEditing(editing === row.id ? undefined : row.id)}
                       >
                         Remarcar
@@ -404,7 +412,8 @@ function AdminPanel({ initialDay, services, schedule }: { initialDay: string; se
                     ).map(([status, label]) => (
                       <button
                         key={status}
-                        className={status === 'completed' ? 'admin-primary' : button}
+                        className={status === 'completed' ? 'admin-primary' : 'admin-booking-action'}
+                        data-action={status}
                         disabled={busy}
                         onClick={() => {
                           if (status === 'cancelled' &&
@@ -413,6 +422,10 @@ function AdminPanel({ initialDay, services, schedule }: { initialDay: string; se
                           }
                           if (status === 'confirmed' &&
                             !window.confirm('Confirma a reserva deste agendamento?')) {
+                            return;
+                          }
+                          if (status === 'no_show' &&
+                            !window.confirm('Confirma que o cliente faltou a este agendamento?')) {
                             return;
                           }
                           void send({ action: 'status', id: row.id, status });

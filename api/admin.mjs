@@ -161,12 +161,15 @@ export default {
       if (days < 0 || days > 31) fail(400, 'Escolha um período de até 32 dias.');
       const sql = await connect();
       const rows = await sql`SELECT id,booking_number,day,time,name,phone,service,status,block_group,price_cents,received_cents,eyebrow_price_cents FROM tf_agenda.bookings
-        WHERE day BETWEEN ${start} AND ${end} ORDER BY day,time,created_at`;
+        WHERE day BETWEEN ${start} AND ${end} OR status = 'pending' ORDER BY day,time,created_at`;
       const latest = await sql`SELECT id FROM tf_agenda.bookings WHERE source='site' ORDER BY created_at DESC,id DESC LIMIT 1`;
       const [profile] = params.get('profile') === '1'
         ? await sql`SELECT 1 FROM tf_agenda.admin_profiles WHERE user_id=${process.env.ADMIN_USER_ID}`
         : [];
-      return reply({ rows, latest: latest[0]?.id ?? null, ...(params.get('profile') === '1' && {
+      return reply({
+        rows: rows.filter(row => row.day >= start && row.day <= end),
+        pending: rows.filter(row => row.status === 'pending'),
+        latest: latest[0]?.id ?? null, ...(params.get('profile') === '1' && {
         hasAvatar: Boolean(profile), username: process.env.ADMIN_USERNAME?.trim().toLowerCase()
       }) });
     } catch (error) {
