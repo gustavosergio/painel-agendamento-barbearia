@@ -259,11 +259,13 @@
   .landing-top { padding-block: 8px; }
 }
 @media (max-width: 680px) {
-  .landing-top { min-height: 62px; }
-  .landing-brand img { width: 53px; }
+  .landing-top { min-height: 62px; gap: 8px; }
+  .landing-brand img { width: 44px; }
   .landing-brand span { display: none; }
-  .site-nav { gap: 12px; }
-  .site-nav a { font-size: .78rem; }
+  .site-nav { display: flex; gap: 10px; }
+  .site-nav a { font-size: .78rem; white-space: nowrap; }
+  .site-nav .landing-instagram-nav { justify-content: center; width: 40px; min-height: 40px; padding: 0; }
+  .landing-instagram-nav span { display: none; }
   .site-nav .nav-book { padding: 7px 10px; }
   .landing-footer-grid { grid-template-columns: 1fr 1fr; }
   .landing-footer-brand { grid-column: 1 / -1; }
@@ -276,6 +278,9 @@
   #servicos, #local { scroll-margin-top: 70px; }
 }
 @media (max-width: 350px) {
-  .site-nav { gap: 8px; }
+  .landing-top { width: calc(100% - 24px); }
+  .landing-brand img { width: 36px; }
+  .site-nav { gap: 7px; }
+  .site-nav .nav-book { padding-inline: 8px; }
   .action { gap: 12px; padding-inline: 12px; }
 }

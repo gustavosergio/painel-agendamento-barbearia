@@ -27,6 +27,7 @@ export function InstagramButton({ placement }: { placement?: 'nav' | 'footer' })
       href={`https://www.instagram.com/${instagramHandle}/`}
       target="_blank"
       rel="noopener noreferrer"
+      aria-label={placement === 'nav' ? 'Nos siga no Instagram' : undefined}
     >
       {placement ? <>
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
