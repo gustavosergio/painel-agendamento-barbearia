@@ -112,8 +112,8 @@ export function Landing() {
             </span>
           </a>
           <nav className="site-nav flex items-center" aria-label="Navegação">
-            <a href="#servicos">Serviços</a>
-            <a href="#local">Localização</a>
+            <a href="#servicos"><span aria-hidden="true">✂️</span> Serviços</a>
+            <a href="#local"><span aria-hidden="true">📍</span> Localização</a>
             <a className="nav-book" href="/agendar">
               Agendar <span aria-hidden="true">↗</span>
             </a>
