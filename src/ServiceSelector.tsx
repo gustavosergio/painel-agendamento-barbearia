@@ -45,7 +45,7 @@ function summarize(selected: typeof initialSelection, catalog: Service[]) {
     combo,
     separate,
     booking,
-    browOnSite: !!booking && main.length === 1 && brow,
+    browExtra: !!booking && main.length === 1 && brow,
     multiple: main.length > 1,
   };
 }
@@ -102,7 +102,6 @@ export function ServiceSelector({
                   </li>
                 ))}
               </ul>
-              {summary.browOnSite && <p className="test-note">A reserva online cobre o serviço principal. Combine a sobrancelha com a equipe e pague no local.</p>}
               {summary.multiple && (
                 <p className="test-note">
                   {/* TODO: confirmar com Jonas se Platinado combinado pode ser reservado online. */}
@@ -120,7 +119,7 @@ export function ServiceSelector({
         </div>
         {summary.booking ? (
           <a className="test-book" href={'/agendar?' + new URLSearchParams({
-            servico: summary.booking, ...(summary.browOnSite && { extra: 'sobrancelha' }),
+            servico: summary.booking, ...(summary.browExtra && { extra: 'sobrancelha' }),
           })}>
             Agendar <span aria-hidden="true">↗</span>
           </a>

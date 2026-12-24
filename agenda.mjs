@@ -9,8 +9,8 @@ export const services = [
   { name: 'Manutenção de barba', price: 20, retired: true }
 ];
 // TODO: confirmar com Jonas as durações reais (especialmente o combo), o almoço e o último início aos sábados.
-// TODO: confirmar o expediente nos dias 24/12 e 31/12.
-const annualHolidays = ['01-01', '12-25'];
+// TODO: confirmar o expediente em 31/12.
+const annualHolidays = ['01-01'];
 const activeServices = services.filter(service => !service.retired);
 const minutes = time => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
 export const slots = Array.from({ length: 48 }, (_, i) => String(Math.floor(i / 2)).padStart(2, '0') + (i % 2 ? ':30' : ':00'));

@@ -10,7 +10,7 @@ const dateLabel = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone
 const shopMap = 'https://www.google.com/maps/search/?api=1&query=TFBarber+Truck+Recife+Rua+Belmiro+Correia+42';
 function ExtraSummary({ extra, price }: { extra: Service; price: number }) {
   return <div className="caption">
-    <p>Sobrancelha · {money.format(extra.price)} paga no local. A reserva online cobre só o serviço principal. Combine o extra pelo WhatsApp.</p>
+    <p>Extra selecionado: Sobrancelha · {money.format(extra.price)}</p>
     <p><strong>Total estimado com o extra: {money.format(price + extra.price)}</strong></p>
   </div>;
 }
@@ -32,7 +32,7 @@ function Confirmation({ receipt, service, extra }: { receipt: Receipt; service?:
       <a className="booking-submit rounded-lg text-center font-bold" target="_blank" rel="noreferrer" href={whatsapp(
         'Olá! Quero confirmar meu agendamento na TF Barber Truck.\nNome: ' + receipt.name + '\nServiço: ' + receipt.service +
         '\nData: ' + dateLabel.format(new Date(receipt.day + 'T12:00:00Z')) + '\nHorário: ' + receipt.time + '\nCódigo: ' + receipt.code +
-        (extra ? '\nTambém gostaria de confirmar se posso fazer sobrancelha e pagar no local.' : '')
+        (extra ? '\nExtra selecionado: Sobrancelha' : '')
       )}>Enviar confirmação pelo WhatsApp</a>
       <a href="/agendar">Voltar para a agenda</a>
     </section>
