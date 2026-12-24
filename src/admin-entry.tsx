@@ -96,6 +96,7 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
   const [section, setSection] = useState<Section>('agenda');
   const [avatar, setAvatar] = useState<string | null>(null);
   const [cameraPhoto, setCameraPhoto] = useState<string | null>(null);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [username, setUsername] = useState('');
   const [feedback, setFeedback] = useState('');
   const [loadedRange, setLoadedRange] = useState('');
@@ -117,6 +118,7 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
       setRows([]);
       setAvatar(null);
       setCameraPhoto(null);
+      setPhotoFile(null);
       setUsername('');
       setLoadedRange('');
       latest.current = undefined;
@@ -175,6 +177,7 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
         setRows([]);
         setAvatar(null);
         setCameraPhoto(null);
+        setPhotoFile(null);
         setUsername('');
         setLoadedRange('');
         setAccess('login');
@@ -233,7 +236,15 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
         <nav aria-label="Seções do painel">
           {(Object.keys(sections) as Section[]).map((key) => (
             <button key={key} type="button" aria-current={section === key ? 'page' : undefined}
-              onClick={() => { setSection(key); setFeedback(''); setEditing(undefined); if (key !== 'profile') setCameraPhoto(null); }}>{sections[key]}</button>
+              onClick={() => {
+                setSection(key);
+                setFeedback('');
+                setEditing(undefined);
+                if (key !== 'profile') {
+                  setCameraPhoto(null);
+                  setPhotoFile(null);
+                }
+              }}>{sections[key]}</button>
           ))}
         </nav>
         <div className="admin-sidebar-links"><a href="/">Voltar ao site</a><button disabled={busy} onClick={() => void send({ action: 'logout' })}>Sair</button></div>
@@ -483,20 +494,27 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
           </div>}
           <form className="grid gap-3" onSubmit={async (event) => {
             event.preventDefault();
-            const form = event.currentTarget;
-            const file = new FormData(form).get('photo');
-            if (!(file instanceof File) || !file.size) return;
+            if (!photoFile) return;
             try {
-              const avatar = await prepareAvatar(file);
+              const avatar = await prepareAvatar(photoFile);
               if (await send({ action: 'avatar', avatar })) {
-                form.reset();
+                setPhotoFile(null);
                 setCameraPhoto(null);
                 setFeedback('Foto de perfil salva.');
               }
             } catch (reason) { report(reason); }
           }}>
-            <label>Escolher foto<input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required /></label>
-            <div className="flex flex-wrap gap-2"><button className="admin-primary" disabled={busy}>Salvar foto</button>
+            {photoFile ? (
+              <p className="admin-muted break-all" role="status">{photoFile.name}</p>
+            ) : (
+              <label>Escolher foto<input type="file" accept="image/jpeg,image/png,image/webp"
+                onChange={(event) => setPhotoFile(event.currentTarget.files?.[0] ?? null)} /></label>
+            )}
+            <div className="flex flex-wrap gap-2">
+              {photoFile && <>
+                <button className="admin-primary" disabled={busy}>Salvar foto</button>
+                <button className={button} type="button" disabled={busy} onClick={() => setPhotoFile(null)}>Limpar seleção</button>
+              </>}
               {avatar && <button className={button} type="button" disabled={busy} onClick={() => void send({ action: 'avatar', avatar: null })}>Remover foto</button>}
             </div>
           </form>
