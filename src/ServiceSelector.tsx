@@ -32,6 +32,7 @@ function summarize(selected: typeof initialSelection, catalog: Service[]) {
     .filter((item): item is Service => item !== undefined);
   const complete = items.length === names.length;
   const total = items.reduce((sum, item) => sum + item.price, 0);
+  const duration = items.reduce((sum, item) => sum + item.duration, 0);
   const combo = items.find((item) => item.name === comboName);
   const cut = catalog.find((item) => item.name === cutName);
   const beardService = catalog.find((item) => item.name === beardName);
@@ -43,12 +44,19 @@ function summarize(selected: typeof initialSelection, catalog: Service[]) {
     items,
     complete,
     total,
+    duration,
     combo,
     separate,
     booking,
     withEyebrow: !!booking && main.length === 1 && brow,
     whatsappOnly,
   };
+}
+
+function formatDuration(minutes: number) {
+  if (minutes < 60) return minutes + ' min';
+  const remainder = minutes % 60;
+  return Math.floor(minutes / 60) + 'h' + (remainder ? String(remainder).padStart(2, '0') : '');
 }
 
 export function ServiceSelector({
@@ -72,8 +80,13 @@ export function ServiceSelector({
         />
       </section>
       <section className="test-summary" aria-labelledby={summaryTitleId}>
-        <header>
+        <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           <h2 id={summaryTitleId}>Seu atendimento</h2>
+          {summary.complete && summary.duration > 0 && (
+            <span className="text-sm font-semibold tabular-nums" aria-label={'Duração estimada: ' + formatDuration(summary.duration)}>
+              {formatDuration(summary.duration)}
+            </span>
+          )}
         </header>
         <div className="test-selection" role="status" aria-live="polite" aria-atomic="true">
           {error ? (

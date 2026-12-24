@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { useInfo, money, serviceDuration, type Service } from './agenda-api';
+import { useInfo, money, type Service } from './agenda-api';
 import { InstagramButton, WhatsAppButton } from './SocialLinks';
 import { GoogleReviews } from './GoogleReviews';
 import { HeroVideo } from './HeroVideo';
@@ -51,7 +51,7 @@ function PriceList({
     <section className="price-group">
       <h3>{title}</h3>
       <ul className="m-0 list-none p-0">
-        {services.map(({ name, price, note, duration, channel }) => {
+        {services.map(({ name, price, note, channel }) => {
           const viaWhatsApp = channel === 'whatsapp';
           return (
             <li key={name}>
@@ -60,7 +60,7 @@ function PriceList({
                 href={viaWhatsApp ? whatsapp('Olá! Quero agendar Platinado.') : '/agendar?servico=' + encodeURIComponent(name)}
                 target={viaWhatsApp ? '_blank' : undefined} rel={viaWhatsApp ? 'noreferrer' : undefined}
               >
-                <span>{name}<small className="block text-[#ddc8b3]">{serviceDuration(duration)}</small>
+                <span>{name}
                   {viaWhatsApp && <small className="block text-[#ddc8b3]">Agendar pelo WhatsApp</small>}
                   {note && <small className="block text-[#ddc8b3]">{note}</small>}</span>
                 <strong className="price-amount">{money.format(price)}</strong>
