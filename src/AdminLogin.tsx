@@ -6,10 +6,11 @@ type Props = {
   checking: boolean;
   busy?: boolean;
   error?: string;
+  feedback?: string;
   onSubmit?: FormEventHandler<HTMLFormElement>;
 };
 
-export function AdminLogin({ checking, busy = false, error, onSubmit }: Props) {
+export function AdminLogin({ checking, busy = false, error, feedback, onSubmit }: Props) {
   const [showPassword, setShowPassword] = useState(false);
 
   return (
@@ -26,6 +27,7 @@ export function AdminLogin({ checking, busy = false, error, onSubmit }: Props) {
             <h1 id="admin-login-heading">Painel da barbearia</h1>
             <p className="admin-access-intro">Entre para gerenciar seus agendamentos.</p>
             {error && <p className="admin-access-error" role="alert">{error}</p>}
+            {feedback && <p className="admin-feedback rounded-lg p-3" role="status">{feedback}</p>}
             {checking ? (
               !error && <p className="admin-access-status" role="status">Verificando acesso…</p>
             ) : (

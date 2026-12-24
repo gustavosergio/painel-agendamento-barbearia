@@ -324,7 +324,7 @@ function AdminPanel({ initialDay, services, schedule }: { initialDay: string; se
     try {
       await api('', data);
       if (data.action === 'login') setAccess('checking');
-      else if (data.action === 'logout') {
+      else if (data.action === 'logout' || data.action === 'password') {
         setRows([]);
         setPending([]);
         setAvatar(null);
@@ -336,6 +336,7 @@ function AdminPanel({ initialDay, services, schedule }: { initialDay: string; se
         setNotice(false);
         viewingPending.current = false;
         setSection('agenda');
+        if (data.action === 'password') setFeedback('Senha alterada. Entre com a nova senha.');
       } else {
         if (data.action === 'avatar') setAvatar(data.avatar ? '/api/admin?avatar=1&v=' + Date.now() : null);
         setEditing(undefined);
@@ -370,7 +371,7 @@ function AdminPanel({ initialDay, services, schedule }: { initialDay: string; se
 
   const blocks = [...new Set(inView.filter((row) => row.status === 'blocked').map((row) => row.block_group))];
   if (access !== 'ready') {
-    return <AdminLogin checking={access === 'checking'} busy={busy} error={error === 'Entre para acessar o painel.' ? undefined : error} onSubmit={submit('login')} />;
+    return <AdminLogin checking={access === 'checking'} busy={busy} feedback={feedback} error={error === 'Entre para acessar o painel.' ? undefined : error} onSubmit={submit('login')} />;
   }
 
   const appointments = inView.filter((row) => !row.block_group && row.status !== 'blocked');
@@ -664,6 +665,14 @@ function AdminPanel({ initialDay, services, schedule }: { initialDay: string; se
               onClick={() => void send({ action: 'avatar', avatar: null })}>Remover foto</button>}
           </>}
         </section>}
+        {section === 'profile' && <form className={card} onSubmit={submit('password')}>
+          <h2 className="admin-subheading">Alterar senha</h2>
+          <p className="admin-muted">Use pelo menos 12 caracteres. Depois de salvar, entre novamente com a nova senha.</p>
+          <label>Senha atual<input name="currentPassword" type="password" autoComplete="current-password" required disabled={busy} /></label>
+          <label>Nova senha<input name="password" type="password" autoComplete="new-password" minLength={12} maxLength={72} required disabled={busy} /></label>
+          <label>Repita a nova senha<input name="confirmation" type="password" autoComplete="new-password" minLength={12} maxLength={72} required disabled={busy} /></label>
+          <button type="submit" className="admin-primary justify-self-start" disabled={busy}>Salvar nova senha</button>
+        </form>}
         <footer className="admin-footer"><PrivacyFooter /></footer>
       </div>
     </main>

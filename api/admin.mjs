@@ -6,9 +6,13 @@ const cookieName = 'tf_admin';
 const authUrl = () => process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
 const authKey = () => process.env.SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
   process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const adminAccounts = () => [
+  { id: process.env.ADMIN_USER_ID, username: process.env.ADMIN_USERNAME?.trim().toLowerCase(), email: process.env.ADMIN_LOGIN_EMAIL?.trim() },
+  { id: process.env.JONAS_ADMIN_USER_ID, username: 'jonas', email: process.env.JONAS_ADMIN_EMAIL?.trim() },
+].filter(account => account.id && account.username && account.email);
 
 async function auth(path, init = {}, token) {
-  if (!authUrl() || !authKey() || !process.env.ADMIN_USER_ID) fail(503, 'Painel ainda não configurado.');
+  if (!authUrl() || !authKey()) fail(503, 'Painel ainda não configurado.');
   return fetch(new URL('/auth/v1/' + path, authUrl()), {
     ...init, headers: { apikey: authKey(), 'Content-Type': 'application/json',
       ...(token ? { Authorization: 'Bearer ' + token } : {}) },
@@ -26,7 +30,20 @@ async function requireAdmin(request) {
   if (!token) fail(401, 'Entre para acessar o painel.');
   const response = await auth('user', {}, token);
   if (!response.ok) fail(response.status >= 500 ? 503 : 401, 'Sessão indisponível. Entre novamente.');
-  if ((await response.json()).id !== process.env.ADMIN_USER_ID) fail(403, 'Conta sem acesso ao painel.');
+  const user = await response.json();
+  const account = adminAccounts().find(item => item.id === user.id);
+  if (!account) fail(403, 'Conta sem acesso ao painel.');
+  return account;
+}
+
+async function passwordSession(account, password, message, authFailure = 401) {
+  const response = await auth('token?grant_type=password', {
+    method: 'POST', body: JSON.stringify({ email: account.email, password })
+  });
+  if (!response.ok) fail(response.status === 429 ? 429 : response.status >= 500 ? 503 : authFailure, message);
+  const session = await response.json();
+  if (session.user?.id !== account.id) fail(403, 'Conta sem acesso ao painel.');
+  return session;
 }
 
 function slot(day, time) {
@@ -34,11 +51,11 @@ function slot(day, time) {
   if (!slots.includes(time)) fail(400, 'Escolha um intervalo de 30 minutos.');
 }
 
-async function update(body) {
+async function update(body, account) {
   const sql = await connect();
   if (body.action === 'avatar') {
     if (body.avatar === null) {
-      await sql`DELETE FROM tf_agenda.admin_profiles WHERE user_id=${process.env.ADMIN_USER_ID}`;
+      await sql`DELETE FROM tf_agenda.admin_profiles WHERE user_id=${account.id}`;
     } else {
       const avatar = body.avatar;
       if (typeof avatar !== 'string' || avatar.length > 180000 ||
@@ -46,7 +63,7 @@ async function update(body) {
         fail(400, 'Envie uma foto JPEG válida.');
       }
       await sql`INSERT INTO tf_agenda.admin_profiles (user_id,avatar)
-        VALUES (${process.env.ADMIN_USER_ID},${avatar}) ON CONFLICT (user_id) DO UPDATE SET avatar=EXCLUDED.avatar`;
+        VALUES (${account.id},${avatar}) ON CONFLICT (user_id) DO UPDATE SET avatar=EXCLUDED.avatar`;
     }
     return;
   }
@@ -120,34 +137,41 @@ export default {
         if (!body || typeof body !== 'object' || Array.isArray(body)) fail(400, 'Dados inválidos.');
         if (body.action === 'logout') return reply({ ok: true }, 200, { 'Set-Cookie': cookie('', 0) });
         if (body.action === 'login') {
-          const username = process.env.ADMIN_USERNAME?.trim().toLowerCase();
-          const email = process.env.ADMIN_LOGIN_EMAIL?.trim();
-          if (!username || !email) fail(503, 'Painel ainda não configurado.');
-          if (typeof body.username !== 'string' || body.username.trim().toLowerCase() !== username ||
-              typeof body.password !== 'string' || !body.password) {
+          const accounts = adminAccounts();
+          if (!accounts.length) fail(503, 'Painel ainda não configurado.');
+          const username = typeof body.username === 'string' ? body.username.trim().toLowerCase() : '';
+          const account = accounts.find(item => item.username === username);
+          if (!account || typeof body.password !== 'string' || !body.password) {
             fail(401, 'Não foi possível entrar. Confira suas credenciais.');
           }
-          const response = await auth('token?grant_type=password', {
-            method: 'POST', body: JSON.stringify({ email, password: body.password })
-          });
-          if (!response.ok) fail(response.status === 429 ? 429 : response.status >= 500 ? 503 : 401, 'Não foi possível entrar. Confira suas credenciais.');
-          const session = await response.json();
-          if (session.user?.id !== process.env.ADMIN_USER_ID) fail(403, 'Conta sem acesso ao painel.');
+          const session = await passwordSession(account, body.password, 'Não foi possível entrar. Confira suas credenciais.');
           return reply({ ok: true }, 200, { 'Set-Cookie': cookie(session.access_token, session.expires_in) });
         }
-        await requireAdmin(request);
-        await update(body);
+        const account = await requireAdmin(request);
+        if (body.action === 'password') {
+          const { currentPassword, password, confirmation } = body;
+          if (typeof currentPassword !== 'string' || !currentPassword || typeof password !== 'string' ||
+              password.length < 12 || Buffer.byteLength(password) > 72 || password !== confirmation) {
+            fail(400, 'Use pelo menos 12 caracteres na nova senha, até 72 bytes, e confira a confirmação.');
+          }
+          const session = await passwordSession(account, currentPassword, 'Não foi possível validar a senha atual.', 400);
+          const response = await auth('user', { method: 'PUT', body: JSON.stringify({ password }) }, session.access_token);
+          if (!response.ok) fail(response.status === 429 ? 429 : response.status >= 500 ? 503 : 400,
+            'Não foi possível alterar a senha. Escolha uma senha diferente e tente novamente.');
+          return reply({ ok: true }, 200, { 'Set-Cookie': cookie('', 0) });
+        }
+        await update(body, account);
         return reply({ ok: true });
       }
       if (request.method !== 'GET') fail(405, 'Método inválido.');
-      await requireAdmin(request);
+      const account = await requireAdmin(request);
       const params = new URL(request.url).searchParams;
       if (params.has('slots')) {
         return reply(await available(params.get('slots'), store, params.get('service'), { admin: true }));
       }
       if (params.get('avatar') === '1') {
         const sql = await connect();
-        const [profile] = await sql`SELECT avatar FROM tf_agenda.admin_profiles WHERE user_id=${process.env.ADMIN_USER_ID}`;
+        const [profile] = await sql`SELECT avatar FROM tf_agenda.admin_profiles WHERE user_id=${account.id}`;
         if (!profile) fail(404, 'Foto não cadastrada.');
         const bytes = Buffer.from(profile.avatar.slice('data:image/jpeg;base64,'.length), 'base64');
         return new Response(bytes, { headers: {
@@ -163,13 +187,13 @@ export default {
         WHERE day BETWEEN ${start} AND ${end} OR status = 'pending' ORDER BY day,time,created_at`;
       const latest = await sql`SELECT id FROM tf_agenda.bookings WHERE source='site' ORDER BY created_at DESC,id DESC LIMIT 1`;
       const [profile] = params.get('profile') === '1'
-        ? await sql`SELECT 1 FROM tf_agenda.admin_profiles WHERE user_id=${process.env.ADMIN_USER_ID}`
+        ? await sql`SELECT 1 FROM tf_agenda.admin_profiles WHERE user_id=${account.id}`
         : [];
       return reply({
         rows: rows.filter(row => row.day >= start && row.day <= end),
         pending: rows.filter(row => row.status === 'pending'),
         latest: latest[0]?.id ?? null, ...(params.get('profile') === '1' && {
-        hasAvatar: Boolean(profile), username: process.env.ADMIN_USERNAME?.trim().toLowerCase()
+        hasAvatar: Boolean(profile), username: account.username
       }) });
     } catch (error) {
       if (error.code === '23505') return reply({ error: 'Horário ocupado, bloqueado ou telefone com reserva ativa.' }, 409);
