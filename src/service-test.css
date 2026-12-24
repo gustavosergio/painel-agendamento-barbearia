@@ -52,7 +52,7 @@
   line-height: 1.1;
   white-space: nowrap;
 }
-.face-target:hover:not(:disabled) { border-color: #ba8d59; }
+.face-target:hover:not(:disabled) .face-target-label { text-decoration: underline; text-underline-offset: 3px; }
 .face-target:focus-visible { outline: 3px solid #f4d498; outline-offset: 3px; }
 .face-target[aria-pressed="true"] .face-target-label {
   background: #ffca69;
@@ -92,4 +92,23 @@
 .test-book:disabled { background: #e5dac9; color: #665745; cursor: default; }
 @media (prefers-reduced-motion: reduce) {
   .face-illustration * { transition: none; }
+}
+
+.portrait-scissors { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .portrait-trim rect { transition: transform .62s ease-in-out; }
+  .portrait-scissors {
+    filter: drop-shadow(0 2px 3px #100b08);
+    animation: trim-pass .62s ease-in-out;
+  }
+  .portrait-blade { animation: trim-snip .155s ease-in-out 4; }
+}
+@keyframes trim-pass {
+  from { transform: translateX(calc(-1 * var(--travel))); opacity: 0; }
+  12%, 86% { opacity: 1; }
+  to { transform: translateX(var(--travel)); opacity: 0; }
+}
+@keyframes trim-snip {
+  0%, 100% { transform: rotate(18deg); }
+  50% { transform: rotate(-9deg); }
 }
