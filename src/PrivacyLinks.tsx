@@ -8,7 +8,7 @@ export function PrivacyFooter() {
   return (
     <div className="grid gap-1">
       <span>© 2026 TF Barber Truck. Todos os direitos reservados.</span>
-      <span className="w-fit rounded border border-current/25 px-2 py-1">Privacidade</span>
+      <a href="/privacidade" className="w-fit rounded border border-current/25 px-2 py-1 underline">Privacidade</a>
     </div>
   );
 }
