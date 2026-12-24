@@ -451,12 +451,12 @@ function AdminPanel({ initialDay, services, schedule }: { initialDay: string; se
                     {(row.status === 'pending'
                       ? [
                           ['confirmed', 'Confirmar reserva'],
-                          ...(row.day <= initialDay ? [['completed', 'Concluir e registrar valor']] : []),
+                          ['completed', 'Concluir e registrar valor'],
                           ['cancelled', 'Desmarcar'],
                         ]
                       : row.status === 'confirmed'
                         ? [
-                            ...(row.day <= initialDay ? [['completed', 'Concluir e registrar valor']] : []),
+                            ['completed', 'Concluir e registrar valor'],
                             ['no_show', 'Marcar falta'],
                             ['cancelled', 'Desmarcar'],
                           ]

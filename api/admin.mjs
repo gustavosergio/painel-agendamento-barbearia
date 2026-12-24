@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { available, bookingDetails, fail, parseDay, services, slots, today, validateManualSchedule } from '../agenda.mjs';
+import { available, bookingDetails, fail, parseDay, services, slots, validateManualSchedule } from '../agenda.mjs';
 import { connect, store } from '../agenda-store.mjs';
 
 const cookieName = 'tf_admin';
@@ -86,10 +86,9 @@ async function update(body) {
       WHERE block_group=${body.id} AND status='blocked' RETURNING id`;
   } else if (body.action === 'status' && body.status === 'completed') {
     rows = await sql.begin(async transaction => {
-      const [booking] = await transaction`SELECT day,service,price_cents FROM tf_agenda.bookings
+      const [booking] = await transaction`SELECT service,price_cents FROM tf_agenda.bookings
         WHERE id=${body.id} AND status IN ('pending','confirmed') FOR UPDATE`;
       if (!booking) return [];
-      if (booking.day > today()) fail(409, 'Só é possível concluir no dia do atendimento ou depois.');
       const price = services.find(service => service.name === booking.service)?.price;
       const received = booking.price_cents ?? (price == null ? null : Math.round(price * 100));
       if (received == null) fail(409, 'Este serviço não tem valor cadastrado.');
