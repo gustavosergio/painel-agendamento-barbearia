@@ -1,3 +1,4 @@
+import { bookingReference } from './booking-reference';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AgendaError, book, errorMessage, getSlots, money, serviceDuration, useInfo, type Receipt, type Service } from './agenda-api';
 import { InstagramButton, WhatsAppButton } from './SocialLinks';
@@ -16,6 +17,7 @@ function EyebrowSummary({ eyebrowPrice, price }: { eyebrowPrice: number; price: 
 }
 
 function Confirmation({ receipt, service }: { receipt: Receipt; service?: Service }) {
+  const reference = bookingReference(receipt.code);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
   return (
@@ -26,14 +28,18 @@ function Confirmation({ receipt, service }: { receipt: Receipt; service?: Servic
         <p>{dateLabel.format(new Date(receipt.day + 'T12:00:00Z'))} às {receipt.time}</p>
         {service && <p className="caption">Duração {serviceDuration(service.duration)}</p>}
         <p className="caption">{receipt.name}</p>
+        <p>Código da reserva <strong>{reference}</strong></p>
         {receipt.eyebrowPrice != null && <EyebrowSummary eyebrowPrice={receipt.eyebrowPrice} price={receipt.price} />}
       </div>
       <p>Envie a mensagem pelo WhatsApp para o Jonas confirmar seu horário.</p>
       <a className="booking-submit rounded-lg text-center font-bold" target="_blank" rel="noreferrer" href={whatsapp(
         'Olá! Quero confirmar meu agendamento na TF Barber Truck.\nNome: ' + receipt.name + '\nServiço: ' + receipt.service +
-        '\nData: ' + dateLabel.format(new Date(receipt.day + 'T12:00:00Z')) + '\nHorário: ' + receipt.time + '\nCódigo: ' + receipt.code +
+        '\nData: ' + dateLabel.format(new Date(receipt.day + 'T12:00:00Z')) + '\nHorário: ' + receipt.time + '\nCódigo: ' + reference +
         (receipt.eyebrowPrice != null ? '\nServiço adicional: Sobrancelha' : '')
       )}>Enviar confirmação pelo WhatsApp</a>
+      <a href={whatsapp('Olá! Preciso cancelar ou remarcar a reserva ' + reference +
+        '. Nome: ' + receipt.name + '. Data: ' + dateLabel.format(new Date(receipt.day + 'T12:00:00Z')) +
+        ' às ' + receipt.time + '.')} target="_blank" rel="noreferrer">Cancelar ou remarcar pelo WhatsApp</a>
       <a href="/agendar">Voltar para a agenda</a>
     </section>
   );

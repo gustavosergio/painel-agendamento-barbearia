@@ -1,3 +1,4 @@
+import { bookingReference } from './booking-reference';
 import { createRoot } from 'react-dom/client';
 import { AdminLogin } from './AdminLogin';
 import { ProfileCamera } from './ProfileCamera';
@@ -307,7 +308,7 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: Se
                     <span className="admin-status" data-status={row.status}>{labels[row.status]}</span>
                   </div>
                   {row.phone && <p className="admin-muted">+{row.phone}</p>}
-                  {row.status === 'pending' && <details className="admin-muted"><summary>Código da reserva</summary><p className="break-all">{row.id}</p></details>}
+                  <p className="admin-muted">Código da reserva <strong>{bookingReference(row.id)}</strong></p>
                   <div className="flex flex-wrap gap-2">
                     {row.phone && <a className={button} href={whatsapp('', row.phone)} target="_blank" rel="noreferrer">
                       WhatsApp
