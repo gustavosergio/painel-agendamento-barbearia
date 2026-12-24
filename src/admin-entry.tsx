@@ -83,6 +83,49 @@ async function api<T>(query = '', data?: Record<string, unknown>, signal?: Abort
 
 type ScheduleWindow = { today: string; lastDay: string; closedDates: string[] };
 
+const bookingConfirmations = {
+  confirmed: { title: 'Confirmar reserva?', message: 'O agendamento ficará confirmado.', action: 'Confirmar reserva' },
+  cancelled: { title: 'Desmarcar agendamento?', message: 'O horário será liberado na agenda.', action: 'Desmarcar agendamento' },
+  no_show: { title: 'Marcar falta?', message: 'Este atendimento será registrado como falta.', action: 'Marcar falta' },
+};
+type BookingConfirmation = { row: Row; status: keyof typeof bookingConfirmations };
+
+function BookingConfirmationDialog({ request, onDismiss, onConfirm }: {
+  request: BookingConfirmation;
+  onDismiss: () => void;
+  onConfirm: () => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const { row, status } = request;
+  const { title, message, action } = bookingConfirmations[status];
+  useEffect(() => {
+    dialog.current?.showModal();
+  }, []);
+
+  return (
+    <dialog ref={dialog} className="admin-confirm-dialog" aria-labelledby="admin-confirm-title"
+      aria-describedby="admin-confirm-details" onClose={onDismiss}>
+      <div className="admin-confirm-body">
+        <img src="/logo-tf.png" alt="TF Barber Truck" width={58} height={58} />
+        <h2 id="admin-confirm-title">{title}</h2>
+        <div id="admin-confirm-details">
+          <p>{message}</p>
+          <p className="admin-confirm-booking"><strong>{row.name}</strong><br />
+            {row.service} · {format(row.day)} às {row.time}
+          </p>
+        </div>
+        <div className="admin-confirm-actions">
+          <button type="button" className={button} onClick={() => dialog.current?.close()}>Voltar</button>
+          <button type="button" className="admin-booking-action" data-action={status} onClick={() => {
+            dialog.current?.close();
+            onConfirm();
+          }}>{action}</button>
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
 function BlockDateField({ date, schedule, busy }: { date: string; schedule: ScheduleWindow; busy: boolean }) {
   const [day, setDay] = useState(() => openDate(date, date, '9999-12-31', []) ?? date);
   return (
@@ -165,6 +208,7 @@ function AdminPanel({ initialDay, services, schedule }: { initialDay: string; se
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState<string>();
+  const [confirmation, setConfirmation] = useState<BookingConfirmation>();
   const [revision, setRevision] = useState(0);
   const latest = useRef<string | null | undefined>(undefined);
   const inView = rows.filter((row) => row.day >= start && row.day <= end);
@@ -301,6 +345,11 @@ function AdminPanel({ initialDay, services, schedule }: { initialDay: string; se
 
   return (
     <main className="admin-dashboard">
+      {confirmation && <BookingConfirmationDialog request={confirmation} onDismiss={() => setConfirmation(undefined)}
+        onConfirm={() => {
+          setConfirmation(undefined);
+          void send({ action: 'status', id: confirmation.row.id, status: confirmation.status });
+        }} />}
       <aside className="admin-sidebar">
         <div className="admin-brand"><span className="admin-avatar">{photo}</span><div><strong>{username || 'Perfil'}</strong><p>Painel da barbearia</p></div></div>
         <nav aria-label="Seções do painel">
@@ -416,19 +465,11 @@ function AdminPanel({ initialDay, services, schedule }: { initialDay: string; se
                         data-action={status}
                         disabled={busy}
                         onClick={() => {
-                          if (status === 'cancelled' &&
-                            !window.confirm('Confirma o cancelamento deste agendamento? O horário será liberado.')) {
-                            return;
+                          if (status === 'confirmed' || status === 'cancelled' || status === 'no_show') {
+                            setConfirmation({ row, status });
+                          } else {
+                            void send({ action: 'status', id: row.id, status });
                           }
-                          if (status === 'confirmed' &&
-                            !window.confirm('Confirma a reserva deste agendamento?')) {
-                            return;
-                          }
-                          if (status === 'no_show' &&
-                            !window.confirm('Confirma que o cliente faltou a este agendamento?')) {
-                            return;
-                          }
-                          void send({ action: 'status', id: row.id, status });
                         }}
                       >
                         {label}
