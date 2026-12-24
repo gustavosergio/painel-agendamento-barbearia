@@ -124,7 +124,7 @@ export function Landing() {
         <section className="landing-hero">
           <div className="hero-content wrap">
             <div className="hero-copy">
-              <p className="location">TF BARBER TRUCK · TERRAÇO ROSARINHO</p>
+              <p className="location">TF BARBER TRUCK · Terraço Rosarinho | Posto Formula</p>
               <h1>
                 Homem moderno
                 <br />
@@ -149,7 +149,7 @@ export function Landing() {
         <div className="visit-strip">
           <div className="wrap visit-strip-inner">
             <a href="#local">
-              Terraço Rosarinho · Recife <span aria-hidden="true">↗</span>
+              Terraço Rosarinho | Posto Formula · Recife <span aria-hidden="true">↗</span>
             </a>
             <p>
               Seg–sex, 10h–19h <span aria-hidden="true">·</span> Sáb, 9h–16h
@@ -174,7 +174,7 @@ export function Landing() {
                 <Reveal>Onde estamos</Reveal>
               </h2>
               <address>
-                <strong>Terraço Rosarinho</strong>
+                <strong>Terraço Rosarinho | Posto Formula</strong>
                 <br />
                 Rua Belmiro Correia, 42 · Encruzilhada, Recife
               </address>
@@ -202,7 +202,7 @@ export function Landing() {
             <iframe
               className="location-map"
               src={mapEmbed}
-              title="Mapa da TF Barber Truck no Terraço Rosarinho, em Recife"
+              title="Mapa da TF Barber Truck no Terraço Rosarinho | Posto Formula, em Recife"
               loading="lazy"
               allowFullScreen
             />

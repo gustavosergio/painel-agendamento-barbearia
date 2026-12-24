@@ -204,7 +204,7 @@ export function Agenda() {
             <div>
               <dt>Onde estamos</dt>
               <dd>
-                Terraço Rosarinho<br />
+                Terraço Rosarinho | Posto Formula<br />
                 <a className="underline" href={shopMap} target="_blank" rel="noopener noreferrer">
                   Rua Belmiro Correia, 42 <span aria-hidden="true">↗</span>
                 </a>

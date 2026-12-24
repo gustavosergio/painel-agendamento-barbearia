@@ -34,7 +34,7 @@ export function HeroVideo({ poster = '/videos/hero-poster.jpg', sources = defaul
 
   return (
     <figure className="hero-film">
-      <img src={poster} alt="Fachada de vidro da TF Barber Truck no Terraço Rosarinho" width={480} height={854} fetchPriority="high" />
+      <img src={poster} alt="Fachada de vidro da TF Barber Truck no Terraço Rosarinho | Posto Formula" width={480} height={854} fetchPriority="high" />
       {!reduced && sources.length > 0 && (
         <video
           ref={video}
