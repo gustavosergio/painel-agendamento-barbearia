@@ -94,6 +94,7 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
   const [access, setAccess] = useState<'checking' | 'login' | 'ready'>('checking');
   const [section, setSection] = useState<Section>('agenda');
   const [avatar, setAvatar] = useState<string | null>(null);
+  const [username, setUsername] = useState('');
   const [feedback, setFeedback] = useState('');
   const [loadedRange, setLoadedRange] = useState('');
   const [day, setDay] = useState(initialDay);
@@ -113,6 +114,7 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
       setAccess('login');
       setRows([]);
       setAvatar(null);
+      setUsername('');
       setLoadedRange('');
       latest.current = undefined;
     }
@@ -127,7 +129,7 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
       if (loading) return;
       loading = true;
       try {
-        const data = await api<{ rows: Row[]; latest: string | null; hasAvatar?: boolean }>(
+        const data = await api<{ rows: Row[]; latest: string | null; hasAvatar?: boolean; username?: string }>(
           '?start=' + start + '&end=' + end + (access === 'checking' ? '&profile=1' : ''),
           undefined,
           controller.signal,
@@ -138,6 +140,7 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
         setRows(data.rows);
         setLoadedRange(start + end);
         if (data.hasAvatar !== undefined) setAvatar(data.hasAvatar ? '/api/admin?avatar=1' : null);
+        if (data.username !== undefined) setUsername(data.username);
         setAccess('ready');
       } catch (reason) {
         if (!controller.signal.aborted) {
@@ -168,6 +171,7 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
       else if (data.action === 'logout') {
         setRows([]);
         setAvatar(null);
+        setUsername('');
         setLoadedRange('');
         setAccess('login');
         latest.current = undefined;
@@ -216,12 +220,12 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
     byService.set(row.service, entry);
   }
   const loading = loadedRange !== start + end;
-  const photo = avatar ? <img src={avatar} alt="Foto de perfil" /> : <span aria-hidden="true">TF</span>;
+  const photo = avatar ? <img src={avatar} alt="Foto de perfil" /> : <span aria-hidden="true">{username[0]?.toUpperCase() || '—'}</span>;
 
   return (
     <main className="admin-dashboard">
       <aside className="admin-sidebar">
-        <div className="admin-brand"><span className="admin-avatar">{photo}</span><div><strong>TF Barber Truck</strong><p>Painel da barbearia</p></div></div>
+        <div className="admin-brand"><span className="admin-avatar">{photo}</span><div><strong>{username || 'Perfil'}</strong><p>Painel da barbearia</p></div></div>
         <nav aria-label="Seções do painel">
           {(Object.keys(sections) as Section[]).map((key) => (
             <button key={key} type="button" aria-current={section === key ? 'page' : undefined}

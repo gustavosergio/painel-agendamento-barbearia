@@ -157,7 +157,9 @@ export default {
       const [profile] = params.get('profile') === '1'
         ? await sql`SELECT 1 FROM tf_agenda.admin_profiles WHERE user_id=${process.env.ADMIN_USER_ID}`
         : [];
-      return reply({ rows, latest: latest[0]?.id ?? null, ...(params.get('profile') === '1' && { hasAvatar: Boolean(profile) }) });
+      return reply({ rows, latest: latest[0]?.id ?? null, ...(params.get('profile') === '1' && {
+        hasAvatar: Boolean(profile), username: process.env.ADMIN_USERNAME?.trim().toLowerCase()
+      }) });
     } catch (error) {
       if (error.code === '23505') return reply({ error: 'Horário ocupado, bloqueado ou telefone com reserva ativa.' }, 409);
       if (!error.status) console.error('Falha no painel:', error.code || error.name);
