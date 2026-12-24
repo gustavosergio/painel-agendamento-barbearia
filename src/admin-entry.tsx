@@ -324,16 +324,7 @@ function AdminPanel({ initialDay, services, schedule }: { initialDay: string; se
         {(section === 'agenda' || section === 'finance' || section === 'block') &&
           <div className="admin-filters">
             <div className="grid gap-3 sm:grid-cols-2">
-              <label>
-                Data de referência
-                <input
-                  type="date"
-                  value={day}
-                  onChange={(e) => {
-                    if (e.target.value) setDay(e.target.value);
-                  }}
-                />
-              </label>
+              <BookingCalendar {...schedule} day={day} disabled={busy} onChange={setDay} reference />
               <label>
                 Período
                 <select value={period} onChange={(e) => setPeriod(e.target.value as Period)}>
