@@ -43,6 +43,8 @@ const sections = { agenda: 'Agendamentos', create: 'Marcar horário', finance: '
 type Section = keyof typeof sections;
 const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 const money = (cents: number) => currency.format(cents / 100);
+const blockTimes = Array.from({ length: 49 }, (_, slot) =>
+  String(Math.floor(slot / 2)).padStart(2, '0') + (slot % 2 ? ':30' : ':00'));
 
 function range(day: string, period: Period) {
   const date = new Date(day + 'T12:00:00Z');
@@ -465,15 +467,14 @@ function AdminPanel({ initialDay, services, schedule }: { initialDay: string; se
               <div className="grid grid-cols-2 gap-2">
                 <label>
                   Início
-                  <input type="time" name="start" step={1800} defaultValue="00:00" required />
+                  <select className="admin-block-time" name="start" defaultValue="00:00" required>
+                    {blockTimes.slice(0, -1).map(time => <option key={time}>{time}</option>)}
+                  </select>
                 </label>
                 <label>
                   Fim
-                  <select name="end" defaultValue="24:00">
-                    {Array.from({ length: 48 }, (_, i) => i + 1).map((i) => {
-                      const value = String(Math.floor(i / 2)).padStart(2, '0') + ':' + (i % 2 ? '30' : '00');
-                      return <option key={value}>{value}</option>;
-                    })}
+                  <select className="admin-block-time" name="end" defaultValue="24:00" required>
+                    {blockTimes.slice(1).map(time => <option key={time}>{time}</option>)}
                   </select>
                 </label>
               </div>

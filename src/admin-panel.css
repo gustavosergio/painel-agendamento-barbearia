@@ -75,6 +75,15 @@
 
 .admin-sidebar-links a { text-decoration: underline; }
 .admin-main, .admin-card, .admin-filters { display: grid; gap: 1rem; min-width: 0; }
+.admin-card .admin-block-time {
+  color-scheme: dark;
+  background: #1c1915;
+  border-color: #8e6d44;
+  color: #f4cb8f;
+  cursor: pointer;
+}
+.admin-card .admin-block-time:hover { border-color: #efc587; }
+.admin-card .admin-block-time:focus-visible { outline-color: #f4cb8f; }
 .admin-heading h1 { font-size: clamp(2rem, 4.5vw, 4rem); line-height: 1; }
 .admin-subheading { font-size: clamp(1.2rem, 2.8vw, 1.8rem); }
 .admin-filters p, .admin-footer { font-size: .875rem; color: #d7c3aa; }
