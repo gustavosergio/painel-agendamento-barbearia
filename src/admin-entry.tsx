@@ -366,7 +366,7 @@ function AdminPanel({ initialDay, services, schedule }: { initialDay: string; se
                     <div className="admin-appointment">
                       <time dateTime={row.day + 'T' + row.time}>{row.time} <span>· {format(row.day)}</span></time>
                     </div>
-                    <span className="admin-status" data-status={row.status}>{labels[row.status]}</span>
+                    <span className="admin-status" data-status={row.status}>Status: {labels[row.status]}</span>
                   </div>
                   <dl className="admin-appointment-details">
                     <div><dt>Cliente</dt><dd>{row.name}</dd></div>
