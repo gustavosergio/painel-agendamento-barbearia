@@ -366,7 +366,10 @@ function AdminPanel({ initialDay, services, schedule }: { initialDay: string; se
                 if (key !== 'profile') {
                   setDraftPhoto(null);
                 }
-              }}>{sections[key]}{key === 'pending' && pending.length > 0 && <span className="admin-pending-count"> ({pending.length})</span>}</button>
+              }}>
+              <span>{key === 'pending' ? <><span className="admin-pending-prefix">Agendamentos </span>Pendentes</> : sections[key]}</span>
+              {key === 'pending' && pending.length > 0 && <span className="admin-pending-count"> ({pending.length})</span>}
+            </button>
           ))}
         </nav>
         <div className="admin-sidebar-links"><a href="/">Voltar ao site</a><button disabled={busy} onClick={() => void send({ action: 'logout' })}>Sair</button></div>
