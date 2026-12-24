@@ -6,7 +6,7 @@ import { ProfileCamera } from './ProfileCamera';
 import { ProfilePhotoCrop } from './ProfilePhotoCrop';
 import { formatPhone, isCompletePhone, phoneDigits, PhoneInput } from './PhoneInput';
 import { CustomerNameInput } from './CustomerNameInput';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useInfo, type Service } from './agenda-api';
 import { PrivacyFooter, whatsapp } from './PrivacyLinks';
 import './style.css';
@@ -82,6 +82,34 @@ async function api<T>(query = '', data?: Record<string, unknown>, signal?: Abort
 }
 
 type ScheduleWindow = { today: string; lastDay: string; closedDates: string[] };
+
+function PasswordField({ label, name, current = false, busy }: {
+  label: string;
+  name: string;
+  current?: boolean;
+  busy: boolean;
+}) {
+  const id = useId();
+  const [visible, setVisible] = useState(false);
+  return (
+    <div className="admin-password-field">
+      <label htmlFor={id}>{label}</label>
+      <div className="admin-password-control">
+        <input id={id} name={name} type={visible ? 'text' : 'password'}
+          autoComplete={current ? 'current-password' : 'new-password'} required disabled={busy} />
+        <button type="button" aria-controls={id} aria-label={(visible ? 'Ocultar ' : 'Mostrar ') + label.toLowerCase()}
+          disabled={busy} onClick={() => setVisible(value => !value)}>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+            strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z" />
+            <circle cx="12" cy="12" r="2.5" />
+            {visible && <path d="m3 3 18 18" />}
+          </svg>
+        </button>
+      </div>
+    </div>
+  );
+}
 
 const bookingConfirmations = {
   confirmed: { title: 'Confirmar reserva?', message: 'O agendamento ficará confirmado.', action: 'Confirmar reserva' },
@@ -667,10 +695,10 @@ function AdminPanel({ initialDay, services, schedule }: { initialDay: string; se
         </section>}
         {section === 'profile' && <form className={card} onSubmit={submit('password')}>
           <h2 className="admin-subheading">Alterar senha</h2>
-          <p className="admin-muted">Use pelo menos 12 caracteres. Depois de salvar, entre novamente com a nova senha.</p>
-          <label>Senha atual<input name="currentPassword" type="password" autoComplete="current-password" required disabled={busy} /></label>
-          <label>Nova senha<input name="password" type="password" autoComplete="new-password" minLength={12} maxLength={72} required disabled={busy} /></label>
-          <label>Repita a nova senha<input name="confirmation" type="password" autoComplete="new-password" minLength={12} maxLength={72} required disabled={busy} /></label>
+          <p className="admin-muted">Use pelo menos 8 caracteres, com uma letra, um número e um caractere especial. Depois de salvar, entre novamente com a nova senha.</p>
+          <PasswordField label="Senha atual" name="currentPassword" current busy={busy} />
+          <PasswordField label="Nova senha" name="password" busy={busy} />
+          <PasswordField label="Confirmação da nova senha" name="confirmation" busy={busy} />
           <button type="submit" className="admin-primary justify-self-start" disabled={busy}>Salvar nova senha</button>
         </form>}
         <footer className="admin-footer"><PrivacyFooter /></footer>

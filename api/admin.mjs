@@ -151,9 +151,11 @@ export default {
         if (body.action === 'password') {
           const { currentPassword, password, confirmation } = body;
           if (typeof currentPassword !== 'string' || !currentPassword || typeof password !== 'string' ||
-              password.length < 12 || Buffer.byteLength(password) > 72 || password !== confirmation) {
-            fail(400, 'Use pelo menos 12 caracteres na nova senha, até 72 bytes, e confira a confirmação.');
+              [...password].length < 8 || Buffer.byteLength(password) > 72 ||
+              !/\p{L}/u.test(password) || !/\p{Nd}/u.test(password) || !/[\p{P}\p{S}]/u.test(password)) {
+            fail(400, 'Use pelo menos 8 caracteres, com letra, número e caractere especial. O limite é de 72 bytes.');
           }
+          if (password !== confirmation) fail(400, 'As novas senhas digitadas precisam ser iguais.');
           const session = await passwordSession(account, currentPassword, 'Não foi possível validar a senha atual.', 400);
           const response = await auth('user', { method: 'PUT', body: JSON.stringify({ password }) }, session.access_token);
           if (!response.ok) fail(response.status === 429 ? 429 : response.status >= 500 ? 503 : 400,

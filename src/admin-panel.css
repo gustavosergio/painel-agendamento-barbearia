@@ -296,3 +296,17 @@
   opacity: .55;
   cursor: wait;
 }
+.admin-password-field { display: grid; gap: 7px; }
+.admin-password-control { position: relative; }
+.admin-password-control input { padding-right: 3rem; }
+.admin-password-control button {
+  position: absolute;
+  inset: 1px 1px 1px auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 0;
+  color: #5f431e;
+  border-radius: .45rem;
+}
+.admin-password-control button:hover:not(:disabled) { background: #efe0c5; }
