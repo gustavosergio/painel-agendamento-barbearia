@@ -5,6 +5,7 @@ ALTER TABLE tf_agenda.bookings ADD COLUMN IF NOT EXISTS block_group uuid;
 ALTER TABLE tf_agenda.bookings ADD COLUMN IF NOT EXISTS source text NOT NULL DEFAULT 'legacy';
 ALTER TABLE tf_agenda.bookings ADD COLUMN IF NOT EXISTS price_cents integer;
 ALTER TABLE tf_agenda.bookings ADD COLUMN IF NOT EXISTS received_cents integer;
+ALTER TABLE tf_agenda.bookings ADD COLUMN IF NOT EXISTS eyebrow_price_cents integer;
 
 CREATE TABLE IF NOT EXISTS tf_agenda.admin_profiles (
   user_id uuid PRIMARY KEY,

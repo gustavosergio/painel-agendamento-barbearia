@@ -25,14 +25,17 @@ db.exec(`
   CREATE UNIQUE INDEX IF NOT EXISTS pending_slot ON bookings(day,time) WHERE status IN ('active','pending');
 `);
 const busy = db.prepare("SELECT time FROM bookings WHERE day=? AND status IN ('active','pending')");
-const insert = db.prepare("INSERT INTO bookings(day,time,kind,name,phone,service,token,status) VALUES (?,?,'booking',?,?,?,?,'pending')");
+if (!db.prepare('PRAGMA table_info(bookings)').all().some(column => column.name === 'eyebrow_price_cents')) {
+  db.exec('ALTER TABLE bookings ADD COLUMN eyebrow_price_cents INTEGER');
+}
+const insert = db.prepare("INSERT INTO bookings(day,time,kind,name,phone,service,token,status,eyebrow_price_cents) VALUES (?,?,'booking',?,?,?,?,'pending',?)");
 
 const localStore = {
   occupied: day => busy.all(day).map(row => row.time),
-  reserve({ day, time, name, phone, service }) {
+  reserve({ day, time, name, phone, service, eyebrowPrice }) {
     try {
       const code = randomUUID();
-      insert.run(day, time, name, phone, service, code);
+      insert.run(day, time, name, phone, service, code, eyebrowPrice == null ? null : Math.round(eyebrowPrice * 100));
       return code;
     } catch (error) {
       if (error.errcode === 2067) return false;

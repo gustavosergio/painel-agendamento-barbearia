@@ -20,6 +20,7 @@ type Row = {
   status: keyof typeof labels;
   block_group: string | null;
   received_cents: number | null;
+  eyebrow_price_cents: number | null;
 };
 type Period = 'day' | 'week' | 'month';
 const labels = {
@@ -184,7 +185,8 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: Se
     return (event: FormEvent<HTMLFormElement>) => {
       event.preventDefault();
       const form = event.currentTarget;
-      void send({ ...Object.fromEntries(new FormData(form)), action, ...extra }).then((saved) => {
+      const fields = Object.fromEntries(new FormData(form));
+      void send({ ...fields, action, ...(action === 'create' && { eyebrow: fields.eyebrow === 'on' }), ...extra }).then((saved) => {
         if (saved && (action === 'create' || action === 'block')) {
           form.reset();
           if (action === 'create') {
@@ -206,15 +208,21 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: Se
   const recorded = appointments.filter((row) => row.status === 'completed' && row.received_cents !== null);
   const total = recorded.reduce((sum, row) => sum + (row.received_cents ?? 0), 0);
   const byService = new Map<string, { count: number; cents: number }>();
-  for (const row of recorded) {
-    const entry = byService.get(row.service) ?? { count: 0, cents: 0 };
+  function recordService(name: string, cents: number) {
+    const entry = byService.get(name) ?? { count: 0, cents: 0 };
     entry.count += 1;
-    entry.cents += row.received_cents ?? 0;
-    byService.set(row.service, entry);
+    entry.cents += cents;
+    byService.set(name, entry);
+  }
+  for (const row of recorded) {
+    const eyebrow = row.eyebrow_price_cents ?? 0;
+    recordService(row.service, (row.received_cents ?? 0) - eyebrow);
+    if (eyebrow) recordService('Sobrancelha', eyebrow);
   }
   const loading = loadedRange !== start + end;
   const photo = avatar ? <img src={avatar} alt="Foto de perfil" /> : <span aria-hidden="true">{username[0]?.toUpperCase() || '—'}</span>;
   const selectedCreateService = services.find(service => service.name === createService);
+  const eyebrowService = services.find(service => service.requiresService);
 
   return (
     <main className="admin-dashboard">
@@ -294,7 +302,7 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: Se
                   <div className="flex flex-wrap justify-between gap-2">
                     <div className="admin-appointment">
                       <time>{row.time}</time>
-                      <div><strong>{row.name}</strong><p>{row.service}{period !== 'day' && ' · ' + format(row.day)}</p></div>
+                      <div><strong>{row.name}</strong><p>{row.service}{row.eyebrow_price_cents ? ' + Sobrancelha' : ''}{period !== 'day' && ' · ' + format(row.day)}</p></div>
                     </div>
                     <span className="admin-status" data-status={row.status}>{labels[row.status]}</span>
                   </div>
@@ -372,12 +380,15 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: Se
                 Serviço
                 <select name="service" required value={selectedCreateService?.name ?? ''} onChange={event => setCreateService(event.target.value)}>
                   {!selectedCreateService && <option value="" disabled>Escolha outro serviço</option>}
-                  {services.map(({ name }) => (
+                  {services.filter(service => !service.requiresService).map(({ name }) => (
                     <option key={name}>{name}</option>
                   ))}
                 </select>
                 {selectedCreateService?.note && <span className="admin-muted">{selectedCreateService.note}</span>}
               </label>
+              {eyebrowService && <label className="booking-add-service">
+                <input type="checkbox" name="eyebrow" /> Incluir sobrancelha · {money(eyebrowService.price * 100)}
+              </label>}
               <div className="grid grid-cols-2 gap-2">
                 <label>
                   Data
@@ -466,7 +477,7 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: Se
           </>}
           <h2 className="admin-subheading">Recebimentos por atendimento</h2>
           {recorded.length === 0 && <p className={card}>Nenhum recebimento registrado neste período.</p>}
-          {recorded.map((row) => <article key={row.id} className="admin-receipt"><div><strong>{row.service}</strong><p>{row.name} · {format(row.day)} · {row.time}</p></div><strong>{money(row.received_cents ?? 0)}</strong></article>)}
+          {recorded.map((row) => <article key={row.id} className="admin-receipt"><div><strong>{row.service}{row.eyebrow_price_cents ? ' + Sobrancelha' : ''}</strong><p>{row.name} · {format(row.day)} · {row.time}</p></div><strong>{money(row.received_cents ?? 0)}</strong></article>)}
         </section>)}
         {section === 'profile' && <section className={card}>
           <h2 className="admin-subheading">Foto de perfil</h2>

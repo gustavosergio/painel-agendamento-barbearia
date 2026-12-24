@@ -34,11 +34,13 @@ export const store = {
     return (await sql`SELECT time FROM tf_agenda.bookings WHERE day = ${day}
       AND status <> 'cancelled'`).map(row => row.time);
   },
-  async reserve({ day, time, name, phone, service, price }, status = 'pending') {
+  async reserve({ day, time, name, phone, service, price, eyebrowPrice }, status = 'pending') {
     const sql = await connect();
     const id = randomUUID();
-    const rows = await sql`INSERT INTO tf_agenda.bookings (id, day, time, name, phone, service, status, source, price_cents)
-      VALUES (${id}, ${day}, ${time}, ${name}, ${phone}, ${service}, ${status}, ${status === 'pending' ? 'site' : 'admin'}, ${Math.round(price * 100)})
+    const total = Math.round((price + (eyebrowPrice ?? 0)) * 100);
+    const eyebrowCents = eyebrowPrice == null ? null : Math.round(eyebrowPrice * 100);
+    const rows = await sql`INSERT INTO tf_agenda.bookings (id, day, time, name, phone, service, status, source, price_cents, eyebrow_price_cents)
+      VALUES (${id}, ${day}, ${time}, ${name}, ${phone}, ${service}, ${status}, ${status === 'pending' ? 'site' : 'admin'}, ${total}, ${eyebrowCents})
       ON CONFLICT DO NOTHING RETURNING id`;
     if (rows.length) return id;
     if (!phone) return null;

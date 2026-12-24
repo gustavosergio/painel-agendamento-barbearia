@@ -117,6 +117,8 @@ input, select {
 }
 select { text-overflow: ellipsis; }
 .phone-input { font-variant-numeric: tabular-nums; }
+.booking-add-service { display: flex; align-items: center; gap: .55rem; width: fit-content; cursor: pointer; }
+.booking-add-service input { width: 1.1rem; height: 1.1rem; min-height: 0; flex: none; accent-color: #946324; }
 button {
   min-height: 45px;
   border: 1px solid transparent;

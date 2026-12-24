@@ -38,7 +38,7 @@ function summarize(selected: typeof initialSelection, catalog: Service[]) {
   const beardService = catalog.find((item) => item.name === beardName);
   const separate = combo && cut && beardService ? cut.price + beardService.price : undefined;
   const whatsappOnly = items.some(item => item.channel === 'whatsapp');
-  const booking = !whatsappOnly && main.length <= 1 && complete ? names[0] : undefined;
+  const booking = !whatsappOnly && main.length === 1 && complete ? main[0] : undefined;
 
   return {
     items,
@@ -117,6 +117,8 @@ export function ServiceSelector({
                 ))}
               </ul>
               {summary.whatsappOnly && <p className="test-note">O Platinado é agendado pelo WhatsApp.</p>}
+              {selected.brow && !selected.hair && !selected.beard && !selected.bleach &&
+                <p className="test-note">Selecione outro serviço para agendar a sobrancelha junto.</p>}
             </>
           )}
           <div className="test-total">

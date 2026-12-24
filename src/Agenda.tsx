@@ -8,14 +8,14 @@ import { CustomerNameInput } from './CustomerNameInput';
 
 const dateLabel = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'UTC' });
 const shopMap = 'https://www.google.com/maps/search/?api=1&query=TFBarber+Truck+Recife+Rua+Belmiro+Correia+42';
-function EyebrowSummary({ eyebrow, price }: { eyebrow: Service; price: number }) {
+function EyebrowSummary({ eyebrowPrice, price }: { eyebrowPrice: number; price: number }) {
   return <div className="caption">
-    <p>{eyebrow.name} · {money.format(eyebrow.price)}</p>
-    <p><strong>Total estimado: {money.format(price + eyebrow.price)}</strong></p>
+    <p>Sobrancelha · {money.format(eyebrowPrice)}</p>
+    <p><strong>Total estimado: {money.format(price + eyebrowPrice)}</strong></p>
   </div>;
 }
 
-function Confirmation({ receipt, service, eyebrow }: { receipt: Receipt; service?: Service; eyebrow?: Service }) {
+function Confirmation({ receipt, service }: { receipt: Receipt; service?: Service }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
   return (
@@ -26,13 +26,13 @@ function Confirmation({ receipt, service, eyebrow }: { receipt: Receipt; service
         <p>{dateLabel.format(new Date(receipt.day + 'T12:00:00Z'))} às {receipt.time}</p>
         {service && <p className="caption">Duração {serviceDuration(service.duration)}</p>}
         <p className="caption">{receipt.name}</p>
-        {eyebrow && <EyebrowSummary eyebrow={eyebrow} price={receipt.price} />}
+        {receipt.eyebrowPrice != null && <EyebrowSummary eyebrowPrice={receipt.eyebrowPrice} price={receipt.price} />}
       </div>
       <p>Envie a mensagem pelo WhatsApp para o Jonas confirmar seu horário.</p>
       <a className="booking-submit rounded-lg text-center font-bold" target="_blank" rel="noreferrer" href={whatsapp(
         'Olá! Quero confirmar meu agendamento na TF Barber Truck.\nNome: ' + receipt.name + '\nServiço: ' + receipt.service +
         '\nData: ' + dateLabel.format(new Date(receipt.day + 'T12:00:00Z')) + '\nHorário: ' + receipt.time + '\nCódigo: ' + receipt.code +
-        (eyebrow ? '\nServiço selecionado também: ' + eyebrow.name : '')
+        (receipt.eyebrowPrice != null ? '\nServiço adicional: Sobrancelha' : '')
       )}>Enviar confirmação pelo WhatsApp</a>
       <a href="/agendar">Voltar para a agenda</a>
     </section>
@@ -53,11 +53,13 @@ function BookingForm({ today, lastDay, closedDates, services }: { today: string;
   const [service, setService] = useState(suggestedService || services[0]?.name || '');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const selectedService = services.find(item => item.name === service);
+  const selectedService = services.find(item => item.name === service && !item.requiresService);
   const viaWhatsApp = selectedService?.channel === 'whatsapp';
-  const eyebrowSelected = params.get('sobrancelha') === '1' || params.get('extra') === 'sobrancelha';
-  const eyebrow = eyebrowSelected && service !== 'Sobrancelha'
-    ? services.find(item => item.name === 'Sobrancelha') : undefined;
+  const [eyebrowSelected, setEyebrowSelected] = useState(
+    params.get('sobrancelha') === '1' || params.get('extra') === 'sobrancelha' || suggestedService === 'Sobrancelha'
+  );
+  const eyebrowService = services.find(item => item.requiresService);
+  const eyebrow = eyebrowSelected ? eyebrowService : undefined;
   const price = selectedService?.price;
   const date = new Date(day + 'T12:00:00Z');
   const past = !!day && day < today;
@@ -104,7 +106,7 @@ function BookingForm({ today, lastDay, closedDates, services }: { today: string;
     setError('');
     try {
       setReceipt(await book({
-        day, time: selectedTime, name, phone, service
+        day, time: selectedTime, name, phone, service, eyebrow: Boolean(eyebrow)
       }));
     } catch (reason) {
       if (reason instanceof AgendaError && reason.status === 409) {
@@ -117,7 +119,7 @@ function BookingForm({ today, lastDay, closedDates, services }: { today: string;
     }
   }
 
-  if (receipt) return <Confirmation receipt={receipt} service={selectedService} eyebrow={eyebrow} />;
+  if (receipt) return <Confirmation receipt={receipt} service={selectedService} />;
 
   return (
     <form className="grid gap-4 sm:gap-5" onSubmit={submit}>
@@ -129,17 +131,24 @@ function BookingForm({ today, lastDay, closedDates, services }: { today: string;
             setService(event.target.value);
           }} disabled={submitting}>
             {!selectedService && <option value="" disabled>Escolha outro serviço</option>}
-            {services.map(({ name, price, channel }) => <option key={name} value={name}>{name} · {money.format(price)}{channel === 'whatsapp' ? ' · WhatsApp' : ''}</option>)}
+            {services.filter(item => !item.requiresService).map(({ name, price, channel }) => <option key={name} value={name}>{name} · {money.format(price)}{channel === 'whatsapp' ? ' · WhatsApp' : ''}</option>)}
           </select>
           {selectedService?.note && <span className="caption">{selectedService.note}</span>}
           {selectedService && <span className="caption">Duração {serviceDuration(selectedService.duration)}</span>}
-          {!selectedService && service && <span className="caption">O serviço do link está indisponível. Escolha uma das opções.</span>}
+          {!selectedService && service && <span className="caption">{service === eyebrowService?.name
+            ? 'Escolha outro serviço para agendar a sobrancelha junto.'
+            : 'O serviço do link está indisponível. Escolha uma das opções.'}</span>}
         </label>
         {!viaWhatsApp && <BookingCalendar day={day} today={today} lastDay={lastDay} closedDates={closedDates} disabled={submitting} onChange={changeDay} />}
       </div>
+      {eyebrowService && <label className="booking-add-service">
+        <input type="checkbox" checked={eyebrowSelected} disabled={submitting}
+          onChange={event => setEyebrowSelected(event.target.checked)} />
+        Incluir {eyebrowService.name.toLowerCase()} · {money.format(eyebrowService.price)}
+      </label>}
       {viaWhatsApp ? <div className="receipt grid gap-3">
         <p>Agende o Platinado pelo WhatsApp da barbearia.</p>
-        {eyebrow && price !== undefined && <EyebrowSummary eyebrow={eyebrow} price={price} />}
+        {eyebrow && price !== undefined && <EyebrowSummary eyebrowPrice={eyebrow.price} price={price} />}
         <a className="booking-submit rounded-lg text-center font-bold"
           href={whatsapp('Olá! Quero agendar Platinado' + (eyebrow ? ' + Sobrancelha' : '') + '.')}
           target="_blank" rel="noreferrer">Agendar pelo WhatsApp</a>
@@ -168,7 +177,7 @@ function BookingForm({ today, lastDay, closedDates, services }: { today: string;
         <div className="receipt" aria-live="polite">
           <p><strong>{service} · {money.format(price)}</strong></p>
           {selectedTime && <p className="caption">{dateLabel.format(date)} às {selectedTime}</p>}
-          {eyebrow && <EyebrowSummary eyebrow={eyebrow} price={price} />}
+          {eyebrow && <EyebrowSummary eyebrowPrice={eyebrow.price} price={price} />}
           {selectedTime && !canSubmit && !submitting && <p className="caption">Preencha seu nome e telefone com DDD para confirmar.</p>}
         </div>
       )}

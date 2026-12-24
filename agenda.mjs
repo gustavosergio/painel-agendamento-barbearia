@@ -3,7 +3,7 @@ export const services = [
   { name: 'Barba e corte', price: 70, duration: 30 },
   { name: 'Barba', price: 40, duration: 30 },
   { name: 'Platinado', price: 100, duration: 90, channel: 'whatsapp', note: 'Valor apenas do platinado. Corte e barba são cobrados à parte.' },
-  { name: 'Sobrancelha', price: 15, duration: 30 },
+  { name: 'Sobrancelha', price: 15, duration: 30, requiresService: true },
   { name: 'Manutenção de corte', price: 25, retired: true },
   { name: 'Manutenção de barba e corte', price: 45, retired: true },
   { name: 'Manutenção de barba', price: 20, retired: true }
@@ -59,6 +59,7 @@ export function validateManualSchedule(day, time, service) {
 async function available(day, store, serviceName) {
   const selected = activeServices.find(service => service.name === serviceName);
   if (serviceName && !selected) fail(400, 'Escolha um serviço disponível.');
+  if (selected?.requiresService) fail(400, 'A sobrancelha só pode ser marcada junto com outro serviço.');
   if (selected?.channel === 'whatsapp') fail(400, 'Agende o Platinado pelo WhatsApp da barbearia.');
   const hours = hoursForDay(day);
   const currentDay = today();
@@ -81,12 +82,16 @@ export function bookingDetails(body, { optionalPhone = false } = {}) {
   if (selected?.retired) {
     fail(400, 'Este serviço não aceita novos agendamentos.');
   }
+  if (selected?.requiresService) fail(400, 'A sobrancelha só pode ser marcada junto com outro serviço.');
+  if (body.eyebrow !== undefined && typeof body.eyebrow !== 'boolean') fail(400, 'Seleção de sobrancelha inválida.');
   const digits = phone.replace(/\D/g, '');
   const validPhone = /^\+?[\d() .-]+$/.test(phone) && /^(55)?[1-9]\d{9,10}$/.test(digits);
   if (!selected || (!validPhone && !(optionalPhone && !phone))) {
     fail(400, 'Confira o telefone e o serviço.');
   }
-  return { day, time, name, phone: digits && digits.length <= 11 ? '55' + digits : digits, service, price: selected.price };
+  const eyebrowPrice = body.eyebrow ? activeServices.find(item => item.requiresService).price : null;
+  return { day, time, name, phone: digits && digits.length <= 11 ? '55' + digits : digits,
+    service, price: selected.price, eyebrowPrice };
 }
 async function reserve(body, store) {
   const booking = bookingDetails(body);
@@ -95,7 +100,7 @@ async function reserve(body, store) {
   // TODO: validar com o barbeiro o prazo para expirar agendamentos pendentes.
   const code = await store.reserve(booking);
   if (!code) fail(409, 'Este horário não está disponível. Escolha outro.');
-  return { day, time, name: booking.name, service: booking.service, price: booking.price, code };
+  return { day, time, name: booking.name, service: booking.service, price: booking.price, eyebrowPrice: booking.eyebrowPrice, code };
 }
 
 export async function agenda(request, action, store) {
