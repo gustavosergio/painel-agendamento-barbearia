@@ -130,3 +130,15 @@
   .admin-sidebar nav { display: flex; flex-wrap: wrap; }
   .admin-sidebar nav button { padding: .45rem .6rem; font-size: .875rem; }
 }
+
+.admin-crop-control input[type="range"] {
+  width: 100%;
+  padding: 0;
+  accent-color: #efc587;
+  cursor: pointer;
+}
+
+.admin-crop-control input[type="range"]:disabled {
+  opacity: .5;
+  cursor: default;
+}

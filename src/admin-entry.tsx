@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import { AdminLogin } from './AdminLogin';
 import { ProfileCamera } from './ProfileCamera';
+import { ProfilePhotoCrop } from './ProfilePhotoCrop';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useInfo } from './agenda-api';
 import { PrivacyFooter, whatsapp } from './PrivacyLinks';
@@ -71,53 +72,11 @@ async function api<T>(query = '', data?: Record<string, unknown>, signal?: Abort
   return payload;
 }
 
-async function drawAvatar(file: File, canvas: HTMLCanvasElement) {
-  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) {
-    throw new Error('Escolha uma imagem JPG, PNG ou WebP de até 10 MB.');
-  }
-  const image = await createImageBitmap(file);
-  try {
-    const size = Math.min(image.width, image.height);
-    canvas.width = canvas.height = 256;
-    const context = canvas.getContext('2d');
-    if (!context) throw new Error('Não foi possível preparar a foto.');
-    context.fillStyle = '#211c17';
-    context.fillRect(0, 0, 256, 256);
-    context.drawImage(image, (image.width - size) / 2, (image.height - size) / 2, size, size, 0, 0, 256, 256);
-  } finally {
-    image.close();
-  }
-}
-
-function ProfilePhotoPreview({ photo }: { photo: File | HTMLCanvasElement }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const [readyPhoto, setReadyPhoto] = useState<File | HTMLCanvasElement | null>(null);
-  useEffect(() => {
-    let cancelled = false;
-    async function renderPreview() {
-      const preview = photo instanceof File ? document.createElement('canvas') : photo;
-      if (photo instanceof File) await drawAvatar(photo, preview);
-      if (cancelled || !canvas.current) return;
-      const context = canvas.current.getContext('2d');
-      if (!context) return;
-      context.drawImage(preview, 0, 0);
-      setReadyPhoto(photo);
-    }
-    void renderPreview().catch(() => {
-      // O formulário informa o erro de formato ao tentar salvar.
-    });
-    return () => { cancelled = true; };
-  }, [photo]);
-  return <canvas ref={canvas} width={256} height={256} role="img" aria-label="Prévia da foto de perfil"
-    hidden={readyPhoto !== photo} className="absolute inset-0 h-full w-full" />;
-}
-
 function AdminPanel({ initialDay, services }: { initialDay: string; services: { name: string }[] }) {
   const [access, setAccess] = useState<'checking' | 'login' | 'ready'>('checking');
   const [section, setSection] = useState<Section>('agenda');
   const [avatar, setAvatar] = useState<string | null>(null);
-  const [cameraPhoto, setCameraPhoto] = useState<HTMLCanvasElement | null>(null);
-  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [draftPhoto, setDraftPhoto] = useState<File | HTMLCanvasElement | null>(null);
   const [username, setUsername] = useState('');
   const [feedback, setFeedback] = useState('');
   const [loadedRange, setLoadedRange] = useState('');
@@ -138,8 +97,7 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
       setAccess('login');
       setRows([]);
       setAvatar(null);
-      setCameraPhoto(null);
-      setPhotoFile(null);
+      setDraftPhoto(null);
       setUsername('');
       setLoadedRange('');
       latest.current = undefined;
@@ -197,8 +155,7 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
       else if (data.action === 'logout') {
         setRows([]);
         setAvatar(null);
-        setCameraPhoto(null);
-        setPhotoFile(null);
+        setDraftPhoto(null);
         setUsername('');
         setLoadedRange('');
         setAccess('login');
@@ -249,7 +206,6 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
   }
   const loading = loadedRange !== start + end;
   const photo = avatar ? <img src={avatar} alt="Foto de perfil" /> : <span aria-hidden="true">{username[0]?.toUpperCase() || '—'}</span>;
-  const draftPhoto = cameraPhoto ?? photoFile;
 
   return (
     <main className="admin-dashboard">
@@ -263,8 +219,7 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
                 setFeedback('');
                 setEditing(undefined);
                 if (key !== 'profile') {
-                  setCameraPhoto(null);
-                  setPhotoFile(null);
+                  setDraftPhoto(null);
                 }
               }}>{sections[key]}</button>
           ))}
@@ -500,60 +455,26 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
         </section>)}
         {section === 'profile' && <section className={card}>
           <h2 className="admin-subheading">Foto de perfil</h2>
-          <span className="admin-avatar admin-avatar-large relative">
-            {photo}
-            {draftPhoto && <ProfilePhotoPreview photo={draftPhoto} />}
-          </span>
-          <ProfileCamera onPhoto={(capture) => {
-            setPhotoFile(null);
-            setCameraPhoto(capture);
-          }} />
-          {cameraPhoto && <div className="grid gap-2">
-            <p role="status">Foto capturada. Salve para usá-la no perfil.</p>
-            <div className="flex flex-wrap gap-2">
-              <button type="button" className="admin-primary" disabled={busy} onClick={async () => {
-                if (await send({ action: 'avatar', avatar: cameraPhoto.toDataURL('image/jpeg', 0.85) })) {
-                  setCameraPhoto(null);
+          {draftPhoto ? (
+            <ProfilePhotoCrop photo={draftPhoto} fallback={photo} busy={busy}
+              onDiscard={() => setDraftPhoto(null)}
+              onSave={async (jpeg) => {
+                if (await send({ action: 'avatar', avatar: jpeg })) {
+                  setDraftPhoto(null);
                   setFeedback('Foto de perfil salva.');
                 }
-              }}>Salvar foto da câmera</button>
-              <button type="button" className={button} onClick={() => setCameraPhoto(null)}>Descartar foto</button>
-            </div>
-          </div>}
-          <form className="grid gap-3" onSubmit={async (event) => {
-            event.preventDefault();
-            if (!photoFile) return;
-            try {
-              const canvas = document.createElement('canvas');
-              await drawAvatar(photoFile, canvas);
-              const avatar = canvas.toDataURL('image/jpeg', 0.85);
-              if (await send({ action: 'avatar', avatar })) {
-                setPhotoFile(null);
-                setCameraPhoto(null);
-                setFeedback('Foto de perfil salva.');
-              }
-            } catch (reason) { report(reason); }
-          }}>
-            {photoFile ? (
-              <p className="admin-muted break-all" role="status">{photoFile.name}</p>
-            ) : (
-              <label>Escolher foto<input type="file" accept="image/jpeg,image/png,image/webp"
-                onChange={(event) => {
-                  const file = event.currentTarget.files?.[0];
-                  if (file) {
-                    setCameraPhoto(null);
-                    setPhotoFile(file);
-                  }
-                }} /></label>
-            )}
-            <div className="flex flex-wrap gap-2">
-              {photoFile && <>
-                <button className="admin-primary" disabled={busy}>Salvar foto</button>
-                <button className={button} type="button" disabled={busy} onClick={() => setPhotoFile(null)}>Limpar seleção</button>
-              </>}
-              {avatar && <button className={button} type="button" disabled={busy} onClick={() => void send({ action: 'avatar', avatar: null })}>Remover foto</button>}
-            </div>
-          </form>
+              }} />
+          ) : <>
+            <span className="admin-avatar admin-avatar-large">{photo}</span>
+            <ProfileCamera onPhoto={setDraftPhoto} />
+            <label>Escolher foto<input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy}
+              onChange={(event) => {
+                const file = event.currentTarget.files?.[0];
+                if (file) setDraftPhoto(file);
+              }} /></label>
+            {avatar && <button className={button + ' justify-self-start'} type="button" disabled={busy}
+              onClick={() => void send({ action: 'avatar', avatar: null })}>Remover foto</button>}
+          </>}
         </section>}
         <footer className="admin-footer"><PrivacyFooter /></footer>
       </div>

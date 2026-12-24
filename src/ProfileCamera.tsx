@@ -54,15 +54,16 @@ export function ProfileCamera({ onPhoto }: { onPhoto: (photo: HTMLCanvasElement)
       setError('Aguarde a imagem da câmera aparecer antes de tirar a foto.');
       return;
     }
-    const size = Math.min(preview.videoWidth, preview.videoHeight);
+    const scale = Math.min(1, 1600 / Math.max(preview.videoWidth, preview.videoHeight));
     const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 256;
+    canvas.width = Math.max(1, Math.round(preview.videoWidth * scale));
+    canvas.height = Math.max(1, Math.round(preview.videoHeight * scale));
     const context = canvas.getContext('2d');
     if (!context) {
       setError('Não foi possível capturar a foto.');
       return;
     }
-    context.drawImage(preview, (preview.videoWidth - size) / 2, (preview.videoHeight - size) / 2, size, size, 0, 0, 256, 256);
+    context.drawImage(preview, 0, 0, canvas.width, canvas.height);
     onPhoto(canvas);
     setError('');
     close();
