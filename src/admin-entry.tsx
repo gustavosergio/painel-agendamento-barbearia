@@ -5,7 +5,7 @@ import { ProfilePhotoCrop } from './ProfilePhotoCrop';
 import { PhoneInput } from './PhoneInput';
 import { CustomerNameInput } from './CustomerNameInput';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { availableServices, useInfo, type Service } from './agenda-api';
+import { useInfo, type Service } from './agenda-api';
 import { PrivacyFooter, whatsapp } from './PrivacyLinks';
 import './style.css';
 import './admin-panel.css';
@@ -84,7 +84,6 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: Se
   const [feedback, setFeedback] = useState('');
   const [loadedRange, setLoadedRange] = useState('');
   const [day, setDay] = useState(initialDay);
-  const [createDay, setCreateDay] = useState(initialDay);
   const [createService, setCreateService] = useState(services[0]?.name ?? '');
   const [period, setPeriod] = useState<Period>('day');
   const { start, end } = range(day, period);
@@ -190,7 +189,6 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: Se
           form.reset();
           if (action === 'create') {
             setPhone('');
-            setCreateDay(day);
             setCreateService(services[0]?.name ?? '');
           }
           setFeedback(action === 'create' ? 'Atendimento salvo.' : 'Bloqueio registrado.');
@@ -216,8 +214,7 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: Se
   }
   const loading = loadedRange !== start + end;
   const photo = avatar ? <img src={avatar} alt="Foto de perfil" /> : <span aria-hidden="true">{username[0]?.toUpperCase() || '—'}</span>;
-  const createCatalog = availableServices(services, createDay);
-  const selectedCreateService = createCatalog.find(service => service.name === createService);
+  const selectedCreateService = services.find(service => service.name === createService);
 
   return (
     <main className="admin-dashboard">
@@ -231,7 +228,6 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: Se
                 setFeedback('');
                 setEditing(undefined);
                 if (key === 'create' && section !== 'create') {
-                  setCreateDay(day);
                   setCreateService(services[0]?.name ?? '');
                 }
                 if (key !== 'create') setPhone('');
@@ -308,7 +304,7 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: Se
                     {row.phone && <a className={button} href={whatsapp('', row.phone)} target="_blank" rel="noreferrer">
                       WhatsApp
                     </a>}
-                    {active && (
+                    {active && services.some(service => service.name === row.service) && (
                       <button
                         type="button"
                         className={button}
@@ -376,7 +372,7 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: Se
                 Serviço
                 <select name="service" required value={selectedCreateService?.name ?? ''} onChange={event => setCreateService(event.target.value)}>
                   {!selectedCreateService && <option value="" disabled>Escolha outro serviço</option>}
-                  {createCatalog.map(({ name }) => (
+                  {services.map(({ name }) => (
                     <option key={name}>{name}</option>
                   ))}
                 </select>
@@ -385,7 +381,7 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: Se
               <div className="grid grid-cols-2 gap-2">
                 <label>
                   Data
-                  <input type="date" name="day" value={createDay} onChange={event => setCreateDay(event.target.value)} required />
+                  <input type="date" name="day" defaultValue={day} key={day} required />
                 </label>
                 <label>
                   Horário

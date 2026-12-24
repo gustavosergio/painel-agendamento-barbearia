@@ -43,27 +43,22 @@ function Reveal({ children }: { children: ReactNode }) {
 function PriceList({
   title,
   services,
-  maintenance = false,
 }: {
   title: string;
   services: Service[];
-  maintenance?: boolean;
 }) {
   return (
     <section className="price-group">
       <h3>{title}</h3>
       <ul className="m-0 list-none p-0">
         {services.map(({ name, price, note }) => {
-          const label = maintenance
-            ? name.replace(/^Manutenção de /, '').replace(/^./, (letter) => letter.toUpperCase())
-            : name;
           return (
             <li key={name}>
               <a
                 className="flex min-h-11 items-center justify-between gap-3"
                 href={'/agendar?servico=' + encodeURIComponent(name)}
               >
-                <span>{label}{note && <small className="block text-[#ddc8b3]">{note}</small>}</span>
+                <span>{name}{note && <small className="block text-[#ddc8b3]">{note}</small>}</span>
                 <strong className="price-amount">{money.format(price)}</strong>
               </a>
             </li>
@@ -76,20 +71,13 @@ function PriceList({
 
 function Services() {
   const { info, error } = useInfo();
-  const isMaintenance = (service: Service) => service.name.startsWith('Manutenção de ');
   return (
     <div className="services-columns">
       <div className="services-list min-w-0">
         <p className="services-hint">Clique no serviço para agendar.</p>
         <div id="prices" className="grid gap-3" aria-live="polite">
           {info ? (
-            <>
-              <PriceList
-                title="Corte e barba"
-                services={info.services.filter((service) => !isMaintenance(service))}
-              />
-              {info.services.some(isMaintenance) && <PriceList title="Manutenção" services={info.services.filter(isMaintenance)} maintenance />}
-            </>
+            <PriceList title="Serviços" services={info.services} />
           ) : (
             <p>{error ? 'Os preços estão indisponíveis no momento.' : 'Carregando preços…'}</p>
           )}

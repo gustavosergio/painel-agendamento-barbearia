@@ -1,15 +1,13 @@
-const maintenanceEnds = '2027-01-01';
 export const services = [
   { name: 'Corte', price: 50 },
   { name: 'Barba e corte', price: 70 },
   { name: 'Barba', price: 40 },
   { name: 'Platinado', price: 100, note: 'Valor apenas do platinado. Corte e barba são cobrados à parte.' },
   { name: 'Sobrancelha', price: 15 },
-  { name: 'Manutenção de corte', price: 25, unavailableFrom: maintenanceEnds },
-  { name: 'Manutenção de barba e corte', price: 45, unavailableFrom: maintenanceEnds },
-  { name: 'Manutenção de barba', price: 20, unavailableFrom: maintenanceEnds }
+  { name: 'Manutenção de corte', price: 25, retired: true },
+  { name: 'Manutenção de barba e corte', price: 45, retired: true },
+  { name: 'Manutenção de barba', price: 20, retired: true }
 ];
-export const servicesForDay = day => services.filter(service => !service.unavailableFrom || day < service.unavailableFrom);
 export const slots = Array.from({ length: 48 }, (_, i) => String(Math.floor(i / 2)).padStart(2, '0') + (i % 2 ? ':30' : ':00'));
 const timeZone = 'America/Recife';
 const dateFormat = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -52,8 +50,8 @@ export function bookingDetails(body, { optionalPhone = false } = {}) {
   const phone = clean(body.phone, 30);
   const service = clean(body.service, 80);
   const selected = services.find(item => item.name === service);
-  if (selected?.unavailableFrom && day >= selected.unavailableFrom) {
-    fail(400, 'O serviço de manutenção está indisponível para esta data.');
+  if (selected?.retired) {
+    fail(400, 'Este serviço não aceita novos agendamentos.');
   }
   const digits = phone.replace(/\D/g, '');
   const validPhone = /^\+?[\d() .-]+$/.test(phone) && /^(55)?[1-9]\d{9,10}$/.test(digits);
@@ -79,7 +77,7 @@ export async function agenda(request, action, store) {
   try {
     if (request.method === 'GET' && action === 'info') {
       const currentDay = today();
-      return json({ services: servicesForDay(currentDay), today: currentDay, lastDay: lastBookableDay(currentDay) });
+      return json({ services: services.filter(service => !service.retired), today: currentDay, lastDay: lastBookableDay(currentDay) });
     }
     if (request.method === 'GET' && action === 'slots') {
       return json(await available(new URL(request.url).searchParams.get('day'), store));

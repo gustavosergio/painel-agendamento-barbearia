@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react';
 
-export type Service = { name: string; price: number; note?: string; unavailableFrom?: string };
+export type Service = { name: string; price: number; note?: string };
 type Info = { services: Service[]; today: string; lastDay: string };
 export type BookingInput = { day: string; time: string; name: string; phone: string; service: string };
 export type Receipt = Omit<BookingInput, 'phone'> & { price: number; code: string };
 
 export const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
-export const availableServices = (services: Service[], day: string) =>
-  services.filter(service => !service.unavailableFrom || day < service.unavailableFrom);
 
 export class AgendaError extends Error {
   constructor(message: string, readonly status: number) {

@@ -9,22 +9,17 @@ const initialSelection: Record<FaceArea, boolean> = {
   beard: false,
   brow: false,
   bleach: false,
-  maintenance: false,
 };
 
 function toggle(current: typeof initialSelection, area: FaceArea): typeof initialSelection {
-  if (area === 'maintenance') {
-    return { ...current, maintenance: !current.maintenance, bleach: false, brow: false };
-  }
-  if ((area === 'brow' || area === 'bleach') && current.maintenance) return current;
   return { ...current, [area]: !current[area] };
 }
 
 function summarize(selected: typeof initialSelection, catalog: Service[]) {
-  const { hair, beard, brow, bleach, maintenance } = selected;
-  const cutName = maintenance ? 'Manutenção de corte' : 'Corte';
-  const beardName = maintenance ? 'Manutenção de barba' : 'Barba';
-  const comboName = maintenance ? 'Manutenção de barba e corte' : 'Barba e corte';
+  const { hair, beard, brow, bleach } = selected;
+  const cutName = 'Corte';
+  const beardName = 'Barba';
+  const comboName = 'Barba e corte';
   const main: string[] = [];
   if (hair && beard) main.push(comboName);
   else if (hair) main.push(cutName);
@@ -72,14 +67,12 @@ export function ServiceSelector({
       <section className="test-stage" aria-label="Seletor visual de serviços">
         <ServiceFace
           selected={selected}
-          showMaintenance={services?.some(item => item.name === 'Manutenção de corte') ?? false}
           onToggle={(area) => setSelected((current) => toggle(current, area))}
         />
       </section>
       <section className="test-summary" aria-labelledby={summaryTitleId}>
         <header>
           <h2 id={summaryTitleId}>Seu atendimento</h2>
-          {selected.maintenance && <p className="test-mode">Modo manutenção ativo</p>}
         </header>
         <div className="test-selection" role="status" aria-live="polite" aria-atomic="true">
           {error ? (

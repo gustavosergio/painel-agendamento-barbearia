@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { AgendaError, availableServices, book, errorMessage, getSlots, money, useInfo, type Receipt, type Service } from './agenda-api';
+import { AgendaError, book, errorMessage, getSlots, money, useInfo, type Receipt, type Service } from './agenda-api';
 import { InstagramButton, WhatsAppButton } from './SocialLinks';
 import { BookingCalendar } from './BookingCalendar';
 import { PrivacyFooter, whatsapp } from './PrivacyLinks';
@@ -44,11 +44,10 @@ function BookingForm({ today, lastDay, services }: { today: string; lastDay: str
   const [submitting, setSubmitting] = useState(false);
   const [revision, setRevision] = useState(0);
   const suggestedService = new URLSearchParams(location.search).get('servico');
-  const [service, setService] = useState(services.find(item => item.name === suggestedService)?.name ?? services[0]?.name ?? '');
+  const [service, setService] = useState(suggestedService || services[0]?.name || '');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const catalog = availableServices(services, day);
-  const selectedService = catalog.find(item => item.name === service);
+  const selectedService = services.find(item => item.name === service);
   const price = selectedService?.price;
   const date = new Date(day + 'T12:00:00Z');
   const past = !!day && day < today;
@@ -116,16 +115,16 @@ function BookingForm({ today, lastDay, services }: { today: string; lastDay: str
         <label>Serviço
           <select name="service" value={selectedService?.name ?? ''} onChange={event => setService(event.target.value)} disabled={submitting}>
             {!selectedService && <option value="" disabled>Escolha outro serviço</option>}
-            {catalog.map(({ name, price }) => <option key={name} value={name}>{name} · {money.format(price)}</option>)}
+            {services.map(({ name, price }) => <option key={name} value={name}>{name} · {money.format(price)}</option>)}
           </select>
           {selectedService?.note && <span className="caption">{selectedService.note}</span>}
-          {!selectedService && service && <span className="caption">Este serviço está indisponível para a data selecionada.</span>}
+          {!selectedService && service && <span className="caption">O serviço do link está indisponível. Escolha uma das opções.</span>}
         </label>
         <BookingCalendar day={day} today={today} lastDay={lastDay} disabled={submitting} onChange={changeDay} />
       </div>
       <div>
         <div className="slots-heading flex flex-wrap justify-between gap-x-3 gap-y-1">
-          <strong>Horários disponíveis</strong><span className="caption" aria-live="polite">{durationLabel(service)}</span>
+          <strong>Horários disponíveis</strong><span className="caption" aria-live="polite">{selectedService && durationLabel(service)}</span>
         </div>
         <div className="mt-2 grid grid-cols-4 gap-[7px] min-[901px]:grid-cols-6" role="group" aria-label="Horários disponíveis" aria-live="polite">
           {times?.map(time => (

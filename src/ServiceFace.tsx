@@ -1,18 +1,16 @@
 import type { ReactNode } from 'react';
 
-export type FaceArea = 'hair' | 'beard' | 'brow' | 'bleach' | 'maintenance';
+export type FaceArea = 'hair' | 'beard' | 'brow' | 'bleach';
 
 type FaceProps = {
   selected: Record<FaceArea, boolean>;
-  showMaintenance: boolean;
   onToggle: (area: FaceArea) => void;
 };
 
-function Target({ label, position, pressed, disabled, onClick, children }: {
+function Target({ label, position, pressed, onClick, children }: {
   label: string;
   position: string;
   pressed: boolean;
-  disabled?: boolean;
   onClick: () => void;
   children?: ReactNode;
 }) {
@@ -21,7 +19,6 @@ function Target({ label, position, pressed, disabled, onClick, children }: {
       type="button"
       className={'face-target face-target-' + position}
       aria-pressed={pressed}
-      disabled={disabled}
       onClick={onClick}
     >
       {children}
@@ -30,8 +27,8 @@ function Target({ label, position, pressed, disabled, onClick, children }: {
   );
 }
 
-export function ServiceFace({ selected, showMaintenance, onToggle }: FaceProps) {
-  const { hair, beard, brow, bleach, maintenance } = selected;
+export function ServiceFace({ selected, onToggle }: FaceProps) {
+  const { hair, beard, brow, bleach } = selected;
   return (
     <div className="face-canvas" aria-label="Áreas do rosto e modos de serviço" role="group">
       <svg
@@ -76,19 +73,14 @@ export function ServiceFace({ selected, showMaintenance, onToggle }: FaceProps) 
         <path d="M205 304c11 3 20 3 30 0" fill="none" stroke="#502c26" strokeWidth="2" strokeLinecap="round" />
         <path d="M91 431c14-16 37-29 62-36m196 36c-14-16-37-29-62-36" fill="none" stroke="#6d5542" strokeWidth="2" />
       </svg>
-      <Target label="Platinado" position="bleach" pressed={bleach} disabled={maintenance} onClick={() => onToggle('bleach')}>
+      <Target label="Platinado" position="bleach" pressed={bleach} onClick={() => onToggle('bleach')}>
         <svg viewBox="0 0 44 44" className="face-tool" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
           <path d="M8 20h23l-3 13H11Zm1 4h21M15 33h10m-5-14L32 8l4 4-9 9m5-13 3-3 4 4-3 3" />
           <path d="M5 14h6m-3-3v6m30 10v8m-4-4h8" />
         </svg>
       </Target>
-      {showMaintenance && <Target label="Manutenção" position="maintenance" pressed={maintenance} onClick={() => onToggle('maintenance')}>
-        <svg viewBox="0 0 44 44" className="face-tool" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M12 11v6m5-8v8m5-9v9m5-8v8m5-6v6M10 17h24v5H10Zm3 5 3 13h12l3-13m-12 5h6m-5 8v4m4-4v4" />
-        </svg>
-      </Target>}
       <Target label="Cabelo" position="hair" pressed={hair} onClick={() => onToggle('hair')} />
-      <Target label="Sobrancelha" position="brow" pressed={brow} disabled={maintenance} onClick={() => onToggle('brow')} />
+      <Target label="Sobrancelha" position="brow" pressed={brow} onClick={() => onToggle('brow')} />
       <Target label="Bigode" position="mustache" pressed={beard} onClick={() => onToggle('beard')} />
       <Target label="Barba" position="beard" pressed={beard} onClick={() => onToggle('beard')} />
     </div>
