@@ -115,7 +115,10 @@
 }
 
 .admin-status[data-status="completed"], .admin-feedback { background: #28372a; color: #d4f0d5; }
-.admin-status[data-status="pending"] { background: #49381f; color: #ffe0a0; }
+.admin-status[data-status="cancelled"] { background: #4c2226; color: #ffb9bf; }
+.admin-status[data-status="no_show"] { background: #503018; color: #ffbd85; }
+.admin-status[data-status="confirmed"] { background: #1d422e; color: #a6f1bf; }
+.admin-status[data-status="pending"] { background: #494017; color: #ffe47d; }
 .admin-alert, .admin-feedback { padding: .75rem 1rem; border-radius: .65rem; }
 .admin-alert { background: #4c3027; color: #ffdac9; }
 
