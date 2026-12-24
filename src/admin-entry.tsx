@@ -71,24 +71,43 @@ async function api<T>(query = '', data?: Record<string, unknown>, signal?: Abort
   return payload;
 }
 
-async function prepareAvatar(file: File) {
+async function drawAvatar(file: File, canvas: HTMLCanvasElement) {
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) {
     throw new Error('Escolha uma imagem JPG, PNG ou WebP de até 10 MB.');
   }
   const image = await createImageBitmap(file);
   try {
     const size = Math.min(image.width, image.height);
-    const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 256;
     const context = canvas.getContext('2d');
     if (!context) throw new Error('Não foi possível preparar a foto.');
     context.fillStyle = '#211c17';
     context.fillRect(0, 0, 256, 256);
     context.drawImage(image, (image.width - size) / 2, (image.height - size) / 2, size, size, 0, 0, 256, 256);
-    return canvas.toDataURL('image/jpeg', 0.85);
   } finally {
     image.close();
   }
+}
+
+function ProfilePhotoPreview({ file }: { file: File }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [readyFile, setReadyFile] = useState<File | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    const preview = document.createElement('canvas');
+    void drawAvatar(file, preview).then(() => {
+      if (cancelled || !canvas.current) return;
+      const context = canvas.current.getContext('2d');
+      if (!context) return;
+      context.drawImage(preview, 0, 0);
+      setReadyFile(file);
+    }).catch(() => {
+      // O formulário informa o erro de formato ao tentar salvar.
+    });
+    return () => { cancelled = true; };
+  }, [file]);
+  return <canvas ref={canvas} width={256} height={256} role="img" aria-label="Prévia da foto de perfil"
+    hidden={readyFile !== file} className="absolute inset-0 h-full w-full" />;
 }
 
 function AdminPanel({ initialDay, services }: { initialDay: string; services: { name: string }[] }) {
@@ -478,7 +497,10 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
         </section>)}
         {section === 'profile' && <section className={card}>
           <h2 className="admin-subheading">Foto de perfil</h2>
-          <span className="admin-avatar admin-avatar-large">{photo}</span>
+          <span className="admin-avatar admin-avatar-large relative">
+            {photo}
+            {photoFile && <ProfilePhotoPreview file={photoFile} />}
+          </span>
           <ProfileCamera onPhoto={setCameraPhoto} />
           {cameraPhoto && <div className="grid gap-2">
             <p role="status">Foto capturada. Salve para usá-la no perfil.</p>
@@ -496,7 +518,9 @@ function AdminPanel({ initialDay, services }: { initialDay: string; services: { 
             event.preventDefault();
             if (!photoFile) return;
             try {
-              const avatar = await prepareAvatar(photoFile);
+              const canvas = document.createElement('canvas');
+              await drawAvatar(photoFile, canvas);
+              const avatar = canvas.toDataURL('image/jpeg', 0.85);
               if (await send({ action: 'avatar', avatar })) {
                 setPhotoFile(null);
                 setCameraPhoto(null);
