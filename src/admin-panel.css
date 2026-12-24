@@ -94,6 +94,16 @@
   font-size: 1.25rem;
   font-variant-numeric: tabular-nums;
 }
+.admin-appointment time span { font-size: .95rem; color: #f2ddc1; }
+.admin-appointment-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: .75rem 1rem;
+  border-top: 1px solid #483b2d;
+  padding-top: .85rem;
+}
+.admin-appointment-details dt { color: #d7c3aa; font-size: .8rem; }
+.admin-appointment-details dd { margin: .2rem 0 0; font-weight: 650; overflow-wrap: anywhere; }
 
 .admin-status {
   align-self: start;

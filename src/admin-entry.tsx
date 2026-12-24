@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { AdminLogin } from './AdminLogin';
 import { ProfileCamera } from './ProfileCamera';
 import { ProfilePhotoCrop } from './ProfilePhotoCrop';
-import { PhoneInput } from './PhoneInput';
+import { formatPhone, isCompletePhone, phoneDigits, PhoneInput } from './PhoneInput';
 import { CustomerNameInput } from './CustomerNameInput';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useInfo, type Service } from './agenda-api';
@@ -22,6 +22,7 @@ type Row = {
   service: string;
   status: keyof typeof labels;
   block_group: string | null;
+  price_cents: number | null;
   received_cents: number | null;
   eyebrow_price_cents: number | null;
 };
@@ -358,20 +359,25 @@ function AdminPanel({ initialDay, services, schedule }: { initialDay: string; se
           {appointments
             .map((row) => {
               const active = row.status === 'confirmed' || row.status === 'pending';
+              const price = row.received_cents ?? row.price_cents;
               return (
                 <article key={row.id} className={card}>
                   <div className="flex flex-wrap justify-between gap-2">
                     <div className="admin-appointment">
-                      <time>{row.time}</time>
-                      <div><strong>{row.name}</strong><p>{row.service}{row.eyebrow_price_cents ? ' + Sobrancelha' : ''}{period !== 'day' && ' · ' + format(row.day)}</p></div>
+                      <time dateTime={row.day + 'T' + row.time}>{row.time} <span>· {format(row.day)}</span></time>
                     </div>
                     <span className="admin-status" data-status={row.status}>{labels[row.status]}</span>
                   </div>
-                  {row.phone && <p className="admin-muted">+{row.phone}</p>}
-                  {row.booking_number != null && <p className="admin-muted">Código da reserva <strong>{bookingReference(row.booking_number)}</strong></p>}
+                  <dl className="admin-appointment-details">
+                    <div><dt>Cliente</dt><dd>{row.name}</dd></div>
+                    <div><dt>Serviço</dt><dd>{row.service}{row.eyebrow_price_cents ? ' + Sobrancelha' : ''}</dd></div>
+                    <div><dt>Valor</dt><dd>{price != null ? money(price) : 'Não registrado'}</dd></div>
+                    <div><dt>Número</dt><dd>{row.phone ? (isCompletePhone(row.phone) ? formatPhone(phoneDigits(row.phone)) : row.phone) : 'Não informado'}</dd></div>
+                    <div><dt>Código da reserva</dt><dd>{row.booking_number != null ? bookingReference(row.booking_number) : 'Não registrado'}</dd></div>
+                  </dl>
                   <div className="flex flex-wrap gap-2">
                     {row.phone && <a className={button} href={whatsapp('', row.phone)} target="_blank" rel="noreferrer">
-                      WhatsApp
+                      Abrir conversa no WhatsApp
                     </a>}
                     {active && services.some(service => service.name === row.service) && (
                       <button
