@@ -8,6 +8,9 @@ import { CustomerNameInput } from './CustomerNameInput';
 
 const dateLabel = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'UTC' });
 const shopMap = 'https://www.google.com/maps/search/?api=1&query=TFBarber+Truck+Recife+Rua+Belmiro+Correia+42';
+const durationLabel = (service: string) => service === 'Platinado'
+  ? 'Aproximadamente 1h30 por atendimento'
+  : 'Aproximadamente 30 min por atendimento';
 
 function Confirmation({ receipt }: { receipt: Receipt }) {
   const heading = useRef<HTMLHeadingElement>(null);
@@ -18,6 +21,7 @@ function Confirmation({ receipt }: { receipt: Receipt }) {
       <div className="receipt">
         <p><strong>{receipt.service} · {money.format(receipt.price)}</strong></p>
         <p>{dateLabel.format(new Date(receipt.day + 'T12:00:00Z'))} às {receipt.time}</p>
+        <p className="caption">{durationLabel(receipt.service)}</p>
         <p className="caption">{receipt.name}</p>
       </div>
       <p>Envie a mensagem pelo WhatsApp para o Jonas confirmar seu horário.</p>
@@ -116,7 +120,7 @@ function BookingForm({ today, lastDay, services }: { today: string; lastDay: str
       </div>
       <div>
         <div className="slots-heading flex flex-wrap justify-between gap-x-3 gap-y-1">
-          <strong>Horários disponíveis</strong><span className="caption">Aproximadamente 30 min por atendimento</span>
+          <strong>Horários disponíveis</strong><span className="caption" aria-live="polite">{durationLabel(service)}</span>
         </div>
         <div className="mt-2 grid grid-cols-4 gap-[7px] min-[901px]:grid-cols-6" role="group" aria-label="Horários disponíveis" aria-live="polite">
           {times?.map(time => (
