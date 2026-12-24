@@ -130,7 +130,7 @@ function BookingForm({ today, lastDay, closedDates, services }: { today: string;
   return (
     <form className="grid gap-4 sm:gap-5" onSubmit={submit}>
       <div className="card-header"><h2>Agende seu horário</h2><p className="caption">Escolha um serviço e reserve em poucos passos.</p></div>
-      <div className="grid gap-3 min-[461px]:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="grid items-start gap-3 min-[461px]:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <div className="grid content-start gap-2">
           <label>Serviço
             <select name="service" value={selectedService?.name ?? ''} onChange={event => {
