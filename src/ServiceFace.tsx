@@ -22,7 +22,10 @@ function Target({ label, position, pressed, onClick, children }: {
       onClick={onClick}
     >
       {children}
-      <span className="face-target-label">{label}</span>
+      <span className="face-target-label">
+        {pressed && <span className="face-target-check" aria-hidden="true">✓</span>}
+        {label}
+      </span>
     </button>
   );
 }

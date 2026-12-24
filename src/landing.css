@@ -167,8 +167,13 @@
 .services-selector :is(.face-target-hair, .face-target-mustache) .face-target-label::after { left: calc(100% + 3px); }
 .services-selector :is(.face-target-brow, .face-target-beard) .face-target-label::after { right: calc(100% + 3px); }
 .services-selector :is(.face-target-hair, .face-target-brow, .face-target-mustache, .face-target-beard)[aria-pressed="true"] .face-target-label {
-  background: transparent;
-  color: #efc587;
+  padding: 5px clamp(3px, 1vw, 6px);
+  border: 1px solid #ffdf9b;
+  background: #ffca69;
+  color: #241507;
+}
+.services-selector :is(.face-target-hair, .face-target-brow, .face-target-mustache, .face-target-beard)[aria-pressed="true"] .face-target-label::after {
+  background: #ffca69;
 }
 .services-selector .test-summary { padding: clamp(16px, 2.5vw, 24px); gap: 12px; }
 .services-selector .test-summary h2 { font-size: 1.8rem; }

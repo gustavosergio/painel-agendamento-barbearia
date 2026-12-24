@@ -18,7 +18,12 @@
 .portrait-strand { fill: none; stroke: #ab8262; opacity: .44; stroke-width: 1.7; stroke-linecap: round; }
 .face-illustration[data-hair="true"] .portrait-hair,
 .face-illustration[data-beard="true"] :is(.portrait-beard, .portrait-mustache),
-.face-illustration[data-brow="true"] .portrait-brow { stroke: #e7c8a3; stroke-width: 3; }
+.face-illustration[data-brow="true"] .portrait-brow {
+  stroke: #ffca69;
+  stroke-width: 4;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 0 3px #ffbb4f99);
+}
 .face-illustration[data-bleach="true"] .portrait-hair { fill: #eee8d4; stroke: #f9d79e; }
 .face-target {
   position: absolute;
@@ -34,6 +39,9 @@
   color: #f5e7d5;
 }
 .face-target-label {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
   padding: 4px 7px;
   border: 1px solid #92704c;
   border-radius: 5px;
@@ -46,7 +54,13 @@
 }
 .face-target:hover:not(:disabled) { border-color: #ba8d59; }
 .face-target:focus-visible { outline: 3px solid #f4d498; outline-offset: 3px; }
-.face-target[aria-pressed="true"] .face-target-label { background: var(--test-gold); border-color: var(--test-gold); color: #291b10; }
+.face-target[aria-pressed="true"] .face-target-label {
+  background: #ffca69;
+  border-color: #ffdf9b;
+  color: #241507;
+  box-shadow: 0 0 0 2px #211507, 0 0 12px #ffbb4f55;
+}
+.face-target-check { font-weight: 900; }
 .face-target:disabled { cursor: default; opacity: .55; }
 .face-target-bleach { top: 3%; width: 22%; height: 21%; display: grid; align-content: center; justify-items: center; gap: 2px; }
 .face-target-bleach { left: 4%; }
