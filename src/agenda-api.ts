@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-export type Service = { name: string; price: number; duration: number; note?: string };
+export type Service = { name: string; price: number; duration: number; note?: string; channel?: 'whatsapp' };
 type Info = { services: Service[]; today: string; lastDay: string; closedDates: string[] };
 export type BookingInput = { day: string; time: string; name: string; phone: string; service: string };
 export type Receipt = Omit<BookingInput, 'phone'> & { price: number; code: string };

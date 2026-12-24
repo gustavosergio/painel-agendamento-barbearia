@@ -36,7 +36,8 @@ function summarize(selected: typeof initialSelection, catalog: Service[]) {
   const cut = catalog.find((item) => item.name === cutName);
   const beardService = catalog.find((item) => item.name === beardName);
   const separate = combo && cut && beardService ? cut.price + beardService.price : undefined;
-  const booking = main.length <= 1 && complete ? names[0] : undefined;
+  const whatsappOnly = items.some(item => item.channel === 'whatsapp');
+  const booking = !whatsappOnly && main.length <= 1 && complete ? names[0] : undefined;
 
   return {
     items,
@@ -46,7 +47,7 @@ function summarize(selected: typeof initialSelection, catalog: Service[]) {
     separate,
     booking,
     withEyebrow: !!booking && main.length === 1 && brow,
-    multiple: main.length > 1,
+    whatsappOnly,
   };
 }
 
@@ -102,14 +103,7 @@ export function ServiceSelector({
                   </li>
                 ))}
               </ul>
-              {summary.multiple && (
-                <p className="test-note">
-                  {/* TODO: confirmar com Jonas se Platinado combinado pode ser reservado online. */}
-                  Platinado com corte ou barba é agendado pelo <a className="underline"
-                    href={whatsapp('Olá! Quero agendar ' + summary.items.map(item => item.name).join(' + ') + '.')}
-                    target="_blank" rel="noreferrer">WhatsApp</a>.
-                </p>
-              )}
+              {summary.whatsappOnly && <p className="test-note">O Platinado é agendado pelo WhatsApp.</p>}
             </>
           )}
           <div className="test-total">
@@ -117,7 +111,11 @@ export function ServiceSelector({
             <strong>{money.format(summary.complete ? summary.total : 0)}</strong>
           </div>
         </div>
-        {summary.booking ? (
+        {summary.whatsappOnly ? (
+          <a className="test-book"
+            href={whatsapp('Olá! Quero agendar ' + summary.items.map(item => item.name).join(' + ') + '.')}
+            target="_blank" rel="noreferrer">Agendar pelo WhatsApp</a>
+        ) : summary.booking ? (
           <a className="test-book" href={'/agendar?' + new URLSearchParams({
             servico: summary.booking, ...(summary.withEyebrow && { sobrancelha: '1' }),
           })}>

@@ -54,6 +54,7 @@ function BookingForm({ today, lastDay, closedDates, services }: { today: string;
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const selectedService = services.find(item => item.name === service);
+  const viaWhatsApp = selectedService?.channel === 'whatsapp';
   const eyebrowSelected = params.get('sobrancelha') === '1' || params.get('extra') === 'sobrancelha';
   const eyebrow = eyebrowSelected && service !== 'Sobrancelha'
     ? services.find(item => item.name === 'Sobrancelha') : undefined;
@@ -61,13 +62,13 @@ function BookingForm({ today, lastDay, closedDates, services }: { today: string;
   const date = new Date(day + 'T12:00:00Z');
   const past = !!day && day < today;
   const closed = isClosedDate(day, closedDates);
-  const canSubmit = !!selectedTime && !!name.trim() && isCompletePhone(phone) && price !== undefined && !submitting;
+  const canSubmit = !viaWhatsApp && !!selectedTime && !!name.trim() && isCompletePhone(phone) && price !== undefined && !submitting;
   const emptyMessage = past ? 'Escolha a data de hoje ou uma data futura. ' : closed
     ? 'A barbearia está fechada nesta data. ' : day === today ? 'Não há mais horários livres para hoje. '
     : 'Todos os horários desta data estão ocupados. ';
 
   useEffect(() => {
-    if (!day || past || closed || !selectedService) return;
+    if (!day || past || closed || !selectedService || viaWhatsApp) return;
     const controller = new AbortController();
     getSlots(day, service, controller.signal).then(result => {
       if (!controller.signal.aborted) setTimes(result);
@@ -75,7 +76,7 @@ function BookingForm({ today, lastDay, closedDates, services }: { today: string;
       if (!controller.signal.aborted) setAvailabilityError(errorMessage(reason));
     });
     return () => controller.abort();
-  }, [day, service, selectedService, past, closed, revision]);
+  }, [day, service, selectedService, past, closed, revision, viaWhatsApp]);
 
   function clearAvailability() {
     setTimes(undefined);
@@ -128,14 +129,21 @@ function BookingForm({ today, lastDay, closedDates, services }: { today: string;
             setService(event.target.value);
           }} disabled={submitting}>
             {!selectedService && <option value="" disabled>Escolha outro serviço</option>}
-            {services.map(({ name, price }) => <option key={name} value={name}>{name} · {money.format(price)}</option>)}
+            {services.map(({ name, price, channel }) => <option key={name} value={name}>{name} · {money.format(price)}{channel === 'whatsapp' ? ' · WhatsApp' : ''}</option>)}
           </select>
           {selectedService?.note && <span className="caption">{selectedService.note}</span>}
           {selectedService && <span className="caption">Duração {serviceDuration(selectedService.duration)}</span>}
           {!selectedService && service && <span className="caption">O serviço do link está indisponível. Escolha uma das opções.</span>}
         </label>
-        <BookingCalendar day={day} today={today} lastDay={lastDay} closedDates={closedDates} disabled={submitting} onChange={changeDay} />
+        {!viaWhatsApp && <BookingCalendar day={day} today={today} lastDay={lastDay} closedDates={closedDates} disabled={submitting} onChange={changeDay} />}
       </div>
+      {viaWhatsApp ? <div className="receipt grid gap-3">
+        <p>Agende o Platinado pelo WhatsApp da barbearia.</p>
+        {eyebrow && price !== undefined && <EyebrowSummary eyebrow={eyebrow} price={price} />}
+        <a className="booking-submit rounded-lg text-center font-bold"
+          href={whatsapp('Olá! Quero agendar Platinado' + (eyebrow ? ' + Sobrancelha' : '') + '.')}
+          target="_blank" rel="noreferrer">Agendar pelo WhatsApp</a>
+      </div> : <>
       <div>
         <div className="slots-heading flex flex-wrap justify-between gap-x-3 gap-y-1">
           <strong>Horários disponíveis</strong>
@@ -169,6 +177,7 @@ function BookingForm({ today, lastDay, closedDates, services }: { today: string;
       </button>
       {/* TODO: validar com o barbeiro tolerância de atraso, prazos de cancelamento e consequências de falta. */}
       <p className="caption">Para cancelar ou remarcar, informe o código da reserva pelo <a className="underline" href={whatsapp('Olá! Preciso alterar meu agendamento.')} target="_blank" rel="noreferrer">WhatsApp</a>. Se for se atrasar, avise a equipe assim que possível. <a className="underline" href="/privacidade">Privacidade</a></p>
+      </>}
       {error && <p className="status error" role="alert">{error}</p>}
     </form>
   );

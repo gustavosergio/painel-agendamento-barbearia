@@ -3,7 +3,7 @@ import { useInfo, money, serviceDuration, type Service } from './agenda-api';
 import { InstagramButton, WhatsAppButton } from './SocialLinks';
 import { GoogleReviews } from './GoogleReviews';
 import { HeroVideo } from './HeroVideo';
-import { PrivacyFooter } from './PrivacyLinks';
+import { PrivacyFooter, whatsapp } from './PrivacyLinks';
 import { ServiceSelector } from './ServiceSelector';
 import '@fontsource/barlow-condensed/latin-700.css';
 import './landing.css';
@@ -51,14 +51,17 @@ function PriceList({
     <section className="price-group">
       <h3>{title}</h3>
       <ul className="m-0 list-none p-0">
-        {services.map(({ name, price, note, duration }) => {
+        {services.map(({ name, price, note, duration, channel }) => {
+          const viaWhatsApp = channel === 'whatsapp';
           return (
             <li key={name}>
               <a
                 className="flex min-h-11 items-center justify-between gap-3"
-                href={'/agendar?servico=' + encodeURIComponent(name)}
+                href={viaWhatsApp ? whatsapp('Olá! Quero agendar Platinado.') : '/agendar?servico=' + encodeURIComponent(name)}
+                target={viaWhatsApp ? '_blank' : undefined} rel={viaWhatsApp ? 'noreferrer' : undefined}
               >
                 <span>{name}<small className="block text-[#ddc8b3]">{serviceDuration(duration)}</small>
+                  {viaWhatsApp && <small className="block text-[#ddc8b3]">Agendar pelo WhatsApp</small>}
                   {note && <small className="block text-[#ddc8b3]">{note}</small>}</span>
                 <strong className="price-amount">{money.format(price)}</strong>
               </a>

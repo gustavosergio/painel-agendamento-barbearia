@@ -2,7 +2,7 @@ export const services = [
   { name: 'Corte', price: 50, duration: 30 },
   { name: 'Barba e corte', price: 70, duration: 30 },
   { name: 'Barba', price: 40, duration: 30 },
-  { name: 'Platinado', price: 100, duration: 90, note: 'Valor apenas do platinado. Corte e barba são cobrados à parte.' },
+  { name: 'Platinado', price: 100, duration: 90, channel: 'whatsapp', note: 'Valor apenas do platinado. Corte e barba são cobrados à parte.' },
   { name: 'Sobrancelha', price: 15, duration: 30 },
   { name: 'Manutenção de corte', price: 25, retired: true },
   { name: 'Manutenção de barba e corte', price: 45, retired: true },
@@ -57,11 +57,12 @@ export function validateManualSchedule(day, time, service) {
 }
 
 async function available(day, store, serviceName) {
+  const selected = activeServices.find(service => service.name === serviceName);
+  if (serviceName && !selected) fail(400, 'Escolha um serviço disponível.');
+  if (selected?.channel === 'whatsapp') fail(400, 'Agende o Platinado pelo WhatsApp da barbearia.');
   const hours = hoursForDay(day);
   const currentDay = today();
   if (!hours || day < currentDay || day > lastBookableDay(currentDay)) return [];
-  const selected = activeServices.find(service => service.name === serviceName);
-  if (serviceName && !selected) fail(400, 'Escolha um serviço disponível.');
   const { opening, closing } = hours;
   const occupied = new Set(await store.occupied(day));
   const currentTime = timeFormat.format(new Date());
