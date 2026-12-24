@@ -116,7 +116,7 @@ function BookingForm({ today, lastDay, services }: { today: string; lastDay: str
       </div>
       <div>
         <div className="slots-heading flex flex-wrap justify-between gap-x-3 gap-y-1">
-          <strong>Horários disponíveis</strong><span className="caption">30 min por atendimento</span>
+          <strong>Horários disponíveis</strong><span className="caption">Aproximadamente 30 min por atendimento</span>
         </div>
         <div className="mt-2 grid grid-cols-4 gap-[7px] min-[901px]:grid-cols-6" role="group" aria-label="Horários disponíveis" aria-live="polite">
           {times?.map(time => (
