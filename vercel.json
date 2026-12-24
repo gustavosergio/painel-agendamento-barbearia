@@ -2,6 +2,14 @@
   "framework": "vite",
   "regions": ["gru1"],
   "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "painel-agendamento-barbearia.vercel.app" }],
+      "destination": "https://tfbarbertruck.vercel.app/:path*",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     { "source": "/admin", "destination": "/admin.html" },
     { "source": "/privacidade", "destination": "/privacidade.html" },
