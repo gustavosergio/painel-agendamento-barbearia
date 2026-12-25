@@ -7,7 +7,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "start": "npm run build && node --env-file-if-exists=.env server.mjs",
+    "start": "npm run build && node --env-file-if-exists=.env server/server.mjs",
     "build": "tsc --noEmit && vite build"
   },
   "dependencies": {

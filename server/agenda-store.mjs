@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 
 let database;
 let schema;
-const ca = readFileSync(new URL('./supabase-ca.crt', import.meta.url), 'utf8');
+const ca = readFileSync(new URL('../database/supabase-ca.crt', import.meta.url), 'utf8');
 export async function connect() {
   const connection = process.env.DATABASE_URL || process.env.POSTGRES_URL;
   if (!connection) throw Object.assign(new Error('A agenda ainda está sendo configurada.'), { status: 503 });
@@ -19,7 +19,7 @@ export async function connect() {
       day text NOT NULL, time text NOT NULL, name text NOT NULL,
       phone text NOT NULL, service text NOT NULL, PRIMARY KEY (day, time)
     )`;
-    await sql.unsafe(readFileSync(new URL('./supabase-agenda.sql', import.meta.url), 'utf8')).simple();
+    await sql.unsafe(readFileSync(new URL('../database/supabase-agenda.sql', import.meta.url), 'utf8')).simple();
   }).catch(error => {
     schema = undefined;
     throw error;

@@ -1,5 +1,5 @@
-import { agenda } from '../agenda.mjs';
-import { store } from '../agenda-store.mjs';
+import { agenda } from '../server/agenda.mjs';
+import { store } from '../server/agenda-store.mjs';
 
 export default {
   fetch(request) {

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { available, bookingDetails, fail, parseDay, services, slots, validateManualSchedule } from '../agenda.mjs';
-import { connect, store } from '../agenda-store.mjs';
+import { available, bookingDetails, fail, parseDay, services, slots, validateManualSchedule } from '../server/agenda.mjs';
+import { connect, store } from '../server/agenda-store.mjs';
 
 const cookieName = 'tf_admin';
 const authUrl = () => process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;

@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
 import { agenda } from './agenda.mjs';
 import { store as supabaseStore } from './agenda-store.mjs';
-import admin from './api/admin.mjs';
+import admin from '../api/admin.mjs';
 
 const port = Number(process.env.PORT || 3000);
 const production = process.env.NODE_ENV === 'production';
@@ -70,7 +70,7 @@ http.createServer(async (req, res) => {
   const asset = Object.hasOwn(assets, path) ? assets[path] : bundle && [path.slice(1), builtTypes[bundle[1]]];
   if (['GET', 'HEAD'].includes(req.method) && asset) {
     const [file, type] = asset;
-    const source = new URL('./dist/' + file, import.meta.url);
+    const source = new URL('../dist/' + file, import.meta.url);
     if (existsSync(source)) {
       if (file === 'videos/hero-v1.mp4' || file === 'videos/hero-v1.webm') {
         res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
@@ -80,7 +80,7 @@ http.createServer(async (req, res) => {
     }
   }
   if (!path.startsWith('/api/') && ['GET', 'HEAD'].includes(req.method)) {
-    const notFound = new URL('./dist/404.html', import.meta.url);
+    const notFound = new URL('../dist/404.html', import.meta.url);
     if (existsSync(notFound)) {
       res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
       return res.end(req.method === 'HEAD' ? undefined : readFileSync(notFound));
